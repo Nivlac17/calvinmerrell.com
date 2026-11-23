@@ -5,6 +5,7 @@ import HomePage from './HomePage';
 import SiteHeader from './SiteHeader';
 import ResumePage from './ResumePage';
 import SubscribePage from './SubscribePage';
+import PersonaBuilderApp from './PersonaBuilderApp';
 import { isLanguage, languageFromPathname, messages, pathForLanguage } from './lib/i18n';
 
 const ArticlePage = lazy(() => import('./ArticlePage'));
@@ -42,6 +43,7 @@ function SiteRoutes() {
     <>
       {location.pathname !== '/resume' && <SiteHeader />}
       <Routes>
+        <Route path="/PersonaBuilder/*" element={<PersonaBuilderApp />} />
         <Route path="/resume" element={<ResumePage />} />
         <Route path="/subscribe" element={<SubscribePage />} />
         <Route path="/:locale/subscribe" element={<SubscribePage />} />

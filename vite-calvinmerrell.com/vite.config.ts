@@ -1,12 +1,11 @@
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import { languages, messages, type Language } from './src/lib/i18n';
 
-const projectRoot = fileURLToPath(new URL('.', import.meta.url));
+const projectRoot = process.cwd();
 
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (character) => {
@@ -68,7 +67,7 @@ function generateStaticArticleRoutes(): Plugin {
   return {
     name: 'generate-static-article-routes',
     apply: 'build',
-    async closeBundle() {
+    async writeBundle() {
       const articlesDirectory = resolve(projectRoot, 'articles');
       const outputDirectory = resolve(projectRoot, 'dist');
       const html = await readFile(resolve(outputDirectory, 'index.html'), 'utf8');
@@ -129,6 +128,17 @@ function generateStaticArticleRoutes(): Plugin {
         await mkdir(routeDirectory, { recursive: true });
         await writeFile(resolve(routeDirectory, 'index.html'), articleHtml);
       }
+
+      const personaBuilderHtml = pageHtml(
+        html,
+        'en',
+        'PersonaBuilder | Calvin W. Merrell',
+        'Create evidence-grounded AI personas from writing and memories.',
+        'https://calvinmerrell.com/PersonaBuilder/',
+      );
+      const personaBuilderDirectory = resolve(outputDirectory, 'PersonaBuilder');
+      await mkdir(personaBuilderDirectory, { recursive: true });
+      await writeFile(resolve(personaBuilderDirectory, 'index.html'), personaBuilderHtml);
 
       await writeFile(resolve(outputDirectory, '404.html'), html);
     },

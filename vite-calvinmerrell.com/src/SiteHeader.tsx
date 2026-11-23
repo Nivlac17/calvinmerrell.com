@@ -16,6 +16,7 @@ export default function SiteHeader() {
       <Link className="site-home-link" to={pathForLanguage('/', language)}>
         Calvin W. Merrell
       </Link>
+      <a className="site-games-link" href="/PersonaBuilder/">PersonaBuilder</a>
       <a className="site-games-link" href="/games/">
         {text.games}
       </a>
