@@ -98,7 +98,7 @@ export default function PersonaBuilderApp() {
     const data = new FormData(event.currentTarget);
     const email = String(data.get('email') ?? '').trim(); const password = String(data.get('password') ?? '');
     setBusy(true); setError(''); setNotice('');
-    const { data: result, error: authError } = await supabase.auth.signUp({ email, password });
+    const { data: result, error: authError } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: origin } });
     if (authError) setError(authError.message);
     else if (result.session) setNotice('Account created. You are signed in.');
     else setNotice('Account created. Check your email to confirm it, then sign in.');

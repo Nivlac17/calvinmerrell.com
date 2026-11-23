@@ -51,7 +51,7 @@ The PersonaBuilder frontend is part of this Vite site and is served at `/Persona
 ### Configure the services
 
 1. In the `Nivlac17/452-Final-Project` repository, apply `web/supabase/migrations/0001_initial_schema.sql` to the Supabase project. From that repository’s `web/` folder, deploy `process-document` and `ask-persona` with the Supabase CLI. Store `OPENAI_API_KEY` as a Supabase Edge Function secret. The key must not be added to this static site or to a `VITE_` variable.
-2. In Supabase Auth, enable Email and Google. Add `https://calvinmerrell.com/PersonaBuilder/` and `http://localhost:5173/PersonaBuilder/` to the allowed redirect URLs. In Google Cloud OAuth, use the Supabase callback URL shown in Supabase’s Google provider settings (the project URL followed by `/auth/v1/callback`).
+2. In Supabase Auth → URL Configuration, set the Site URL to `https://calvinmerrell.com/PersonaBuilder/` and allow both `https://calvinmerrell.com/PersonaBuilder/` and `http://localhost:5173/PersonaBuilder/` as redirect URLs. Enable Email under Auth → Providers. Google OAuth can be configured later if needed.
 3. In this GitHub repository’s **Settings → Secrets and variables → Actions**, add `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. These are the public browser URL/key, not the OpenAI secret. The deployment workflow injects them during the site build.
 4. For local work, `.env.local` can contain `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. It is ignored by Git. Run `npm run dev`, then open `http://localhost:5173/PersonaBuilder/`.
 
