@@ -1,7 +1,8 @@
 ---
-title: "How a Persona Generator Turns Stories into a Voice"
-description: "A look at how PersonaBuilder uses embeddings to find relevant stories and a language model to shape a grounded answer in a person’s voice."
+title: "AI Persona Generator: How PersonaBuilder Works"
+description: "Create a searchable AI persona from letters, stories, and writing. See how PersonaBuilder uses embeddings and source passages to answer your questions."
 image: /images/persona-generator-thumb.jpg
+imageAlt: A laptop keyboard glowing with colorful light, representing technology and AI.
 slug: persona-generator
 date: 2026-11-27
 ---
@@ -10,43 +11,45 @@ date: 2026-11-27
 
 ## To what end are we given agency?
 
-I recently put this question to an AI persona of George Washington through Ask George Washington. The exchange made me think about how a computer can search a lifetime of writing, find passages that matter to a question, and turn them into an answer that feels like a conversation.
+I recently put this question to an AI persona of George Washington through [Ask Washington](https://askgeorgewashington.com/), an interactive archive of Washington’s writings. The exchange made me wonder: how can a computer search a large collection of someone’s words, find passages that speak to a question, and shape them into a conversation?
 
-That idea is at the heart of my PersonaBuilder: a way to create an AI persona from someone’s words, ask questions, and see the stories behind each response.
+That question inspired my PersonaBuilder, an **AI persona generator** for creating a searchable collection from the writing and memories you have. You can ask questions, explore the answers, and see which source passages informed them.
 
-## First, give the computer a library
+Want to try it with your own family stories? [Create a persona with PersonaBuilder](/PersonaBuilder/).
 
-Imagine collecting letters, speeches, journals, interviews, and other writing from one person. A large public project such as Ask George Washington can draw on tens of thousands of texts. In PersonaBuilder, you create a persona and add the plain-text files you have permission to use. Those documents become that persona’s source library.
+## How an AI persona generator works
 
-The system breaks writing into smaller passages and represents each passage as an **embedding**—a list of numbers that places it in a learned space of language and meaning. Passages about similar ideas tend to be closer together in that space, even when they use different words. For example, a passage about choosing freely may be relevant to a question about agency, even if it never uses the word *agency*.
+Start with a person’s words: letters, journals, speeches, interviews, or family stories. Ask Washington is a public example built around historical writing. PersonaBuilder lets you make a private persona from text files you provide, such as letters, memories, or other plain-text writing you have permission to use.
 
-An embedding is not a little summary or a set of human-readable labels. It is a way for the computer to compare a question with many passages and find likely matches. The quality of the result depends on the material, how it is divided into passages, and how well the search retrieves relevant context.
+PersonaBuilder divides uploaded writing into smaller passages and makes an **embedding** for each one. An embedding is a list of numbers that represents a passage’s meaning in a learned language space. Passages with related meanings tend to be closer together, even if they use different words. A passage about choosing freely, for example, could be relevant to a question about agency without using the word *agency*.
 
-## Find the passages that can answer the question
+An embedding is not a summary or a set of human-readable labels. It gives the computer a way to compare a question with passages in the person’s collection and find likely matches. The results depend on the writing you provide and how relevant the retrieved passages are to the question.
 
-When you ask a question, the system searches the persona’s indexed writing for passages with similar meaning. It sends a selection of those passages, along with your question and instructions for the persona, to a large language model (LLM).
+## How PersonaBuilder finds relevant stories
 
-This approach is often called **retrieval-augmented generation**: retrieve relevant material first, then generate a response using it. The model is not searching every page of the archive as it writes. It receives a focused set of source passages and uses them to form an answer. PersonaBuilder shows the source file and passage with each answer so you can trace what the response drew on.
+When you ask a question, PersonaBuilder searches the persona’s indexed writing for relevant passages. It sends selected passages, your question, and persona instructions to a large language model (LLM), which uses that context to compose a response.
 
-## How does the answer sound like a person?
+This pattern is called **retrieval-augmented generation**: the system retrieves information first, then generates an answer using it. The language model does not search the whole archive while it writes. It receives a smaller set of passages selected for the question. PersonaBuilder also displays source citations with the answer, so you can see which files and passages it drew on.
 
-An LLM generates language one small piece at a time. At each step, it predicts which next token—a word or part of a word—is likely to fit the text so far. The instructions and source passages shape those predictions: they give the model information to use and clues about the person’s vocabulary, phrasing, and concerns.
+## How does an AI learn to sound like a person?
+
+An LLM produces text a token at a time. A token can be a word or part of a word. At each step, the model predicts which token is likely to come next, based on the conversation so far. The persona instructions and retrieved passages give it information and examples that can shape the response’s wording and tone.
 
 Think of the familiar exchange:
 
 > “Knock, knock.”  
 > “Who’s there?”
 
-After hearing “Knock, knock,” many people expect “Who’s there?” because the pattern is so familiar. A language model makes a much more complex version of this kind of prediction, using patterns learned from vast amounts of text and the context supplied in the conversation.
+After hearing “Knock, knock,” many people expect “Who’s there?” because the pattern is familiar. A language model uses a much more complex learned model of language to predict what comes next, guided by its context.
 
-A small text can illustrate the basic idea. Take a paragraph, choose a starting word, and count which words tend to follow it. If you repeatedly choose among likely next words, you can produce a rough, variable sequence. A real language model is vastly more capable: it uses learned numerical representations, context, and many layers of computation. But the simple example helps show why a model can continue a sentence in a recognizable style.
+A tiny text can illustrate the basic idea. Take a paragraph, count which words tend to follow each word, and choose among the likely next words to build a rough sequence. This simple method can produce variations, but it has no deep understanding of the text. A modern LLM is far more capable: it learns patterns from enormous amounts of text and uses a much richer representation of context.
 
-## A voice shaped by evidence
+The passages can help the AI use a person’s ideas and language patterns, but they do not teach it to reproduce that person exactly. PersonaBuilder creates an interpretation from the available material, not a recovered memory or a direct statement from the person.
 
-PersonaBuilder combines the two ideas: search finds relevant writing, and the language model uses that writing to compose a conversational answer. The retrieved passages help ground what it says; the person’s actual language gives clues for how to say it. Each answer is a best guess based on the sources available—not a recovered memory or a direct statement from the person.
+## Create a persona from the stories you have
 
-That distinction matters. An AI persona is an interpretation built from surviving words. It can miss context, combine ideas imperfectly, or produce a plausible answer the person never gave. Source links make the evidence visible, and adding more representative writing can give the persona a fuller foundation.
+You can start by giving a persona a name, relationship, short introduction, and optional portrait. Then upload `.txt` files containing the person’s writing or stories. Ask a question about a memory, a favorite, or a point of view, and review the source citations alongside the answer. You can add more writing later to give the persona additional context.
 
-The goal is not to claim that a model brings someone back. It is to make their stories easier to search, revisit, and reflect on—to let us ask a question and return to the words that can help us think about the answer.
+You do not need a complete archive to begin. A few meaningful letters, stories, or memories can give you a place to start, and every source passage helps you understand the limits and possibilities of the response. As your collection grows, the persona has more material to draw from.
 
-[Create a persona with PersonaBuilder](/PersonaBuilder/).
+If you have writing or memories you would like to keep close, [start building a persona with PersonaBuilder](/PersonaBuilder/). Ask a question and follow the answer back to the words that inspired it.

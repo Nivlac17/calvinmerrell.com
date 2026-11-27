@@ -8,6 +8,7 @@ export interface Post {
   title: string;
   description: string;
   image: string;
+  imageAlt: string;
   slug: string;
   date: string;
   content: string;
@@ -73,6 +74,7 @@ export function getAllPosts(language = 'en'): Post[] {
         title: requiredText(data.title, 'title', path),
         description: requiredText(data.description, 'description', path),
         image: requiredText(data.image, 'image', path),
+        imageAlt: requiredText(data.imageAlt ?? data.title, 'image alt text', path),
         slug,
         date: normaliseDate(data.date, path),
         content: content.trim(),

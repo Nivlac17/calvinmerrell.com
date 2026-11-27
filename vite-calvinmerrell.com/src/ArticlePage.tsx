@@ -45,7 +45,7 @@ export default function ArticlePage() {
             }).format(new Date(`${post.date}T00:00:00Z`))}
           </time>
         </header>
-        <img className="article-cover" src={post.image} alt="" />
+        <img className="article-cover" src={post.image} alt={post.imageAlt} />
         <div className="article-content" lang={locale}>
           <ReactMarkdown>{post.content}</ReactMarkdown>
         </div>

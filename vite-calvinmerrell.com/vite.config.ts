@@ -26,11 +26,12 @@ function pageHtml(
   title: string,
   description: string,
   canonicalUrl: string,
+  socialImage?: { url: string; alt: string },
 ): string {
   const escapedTitle = escapeHtml(title);
   const escapedDescription = escapeHtml(description);
 
-  return template
+  const html = template
     .replace(/<html lang="[^"]*"/, `<html lang="${language}"`)
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapedTitle}</title>`)
     .replace(
@@ -50,7 +51,7 @@ function pageHtml(
       `<meta property="og:title" content="${escapedTitle}" />`,
     )
     .replace(
-      /<meta property="og:description"[\s\S]*?>/,
+      /<meta\s+property="og:description"[\s\S]*?>/,
       `<meta property="og:description" content="${escapedDescription}" />`,
     )
     .replace(
@@ -58,8 +59,28 @@ function pageHtml(
       `<meta name="twitter:title" content="${escapedTitle}" />`,
     )
     .replace(
-      /<meta name="twitter:description"[\s\S]*?>/,
+      /<meta\s+name="twitter:description"[\s\S]*?>/,
       `<meta name="twitter:description" content="${escapedDescription}" />`,
+    );
+
+  if (!socialImage) return html;
+
+  return html
+    .replace(
+      /<meta property="og:type" content="[^"]*"\s*\/>/,
+      '<meta property="og:type" content="article" />',
+    )
+    .replace(
+      /<meta property="og:image" content="[^"]*"\s*\/>/,
+      `<meta property="og:image" content="${escapeHtml(socialImage.url)}" />`,
+    )
+    .replace(
+      /<meta property="og:image:alt" content="[^"]*"\s*\/>/,
+      `<meta property="og:image:alt" content="${escapeHtml(socialImage.alt)}" />`,
+    )
+    .replace(
+      /<meta name="twitter:image" content="[^"]*"\s*\/>/,
+      `<meta name="twitter:image" content="${escapeHtml(socialImage.url)}" />`,
     );
 }
 
@@ -116,10 +137,15 @@ function generateStaticArticleRoutes(): Plugin {
         const language = (localeMatch?.[1] ?? 'en') as Language;
         const title = typeof data.title === 'string' ? data.title : slug;
         const description = typeof data.description === 'string' ? data.description : title;
+        const imagePath = typeof data.image === 'string' ? data.image : '';
+        const imageAlt = typeof data.imageAlt === 'string' ? data.imageAlt : title;
+        const socialImage = imagePath
+          ? { url: new URL(imagePath, 'https://calvinmerrell.com').toString(), alt: imageAlt }
+          : undefined;
         const articleTitle = `${title} | Calvin W. Merrell`;
         const localePrefix = language === 'en' ? '' : `${language}/`;
         const articleUrl = `https://calvinmerrell.com/${localePrefix}article/${slug}/`;
-        const articleHtml = pageHtml(html, language, articleTitle, description, articleUrl);
+        const articleHtml = pageHtml(html, language, articleTitle, description, articleUrl, socialImage);
         const routeDirectory = resolve(
           outputDirectory,
           language === 'en' ? 'article' : `${language}/article`,
