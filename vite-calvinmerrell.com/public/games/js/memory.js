@@ -8,7 +8,7 @@
     { name: 'Rose', value: '#d76d9f' },
   ];
   const length = 6;
-  const maxGuesses = 10;
+  const maxGuesses = 14;
   const secretEl = document.querySelector('#memory-secret');
   const guessesEl = document.querySelector('#memory-guesses');
   const emptyEl = document.querySelector('#memory-empty');
@@ -27,7 +27,7 @@
   let finished = false;
   let best = Number(localStorage.getItem('memory-best') || 0);
 
-  bestEl.textContent = best ? `${best}/10` : '—';
+  bestEl.textContent = best ? `${best}/${maxGuesses}` : '—';
 
   function colorName(index) {
     return index === null ? 'Empty' : colors[index].name;
@@ -138,7 +138,7 @@
       if (!best || guesses < best) {
         best = guesses;
         localStorage.setItem('memory-best', String(best));
-        bestEl.textContent = `${best}/10`;
+        bestEl.textContent = `${best}/${maxGuesses}`;
       }
       renderSecret(true);
     } else if (guesses === maxGuesses) {
