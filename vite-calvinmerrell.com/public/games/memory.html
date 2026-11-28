@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f7f2">
+<title>Memory | Little Arcade</title>
+<link rel="stylesheet" href="/games/arcade.css">
+<script src="/games/js/analytics.js"></script>
+</head>
+<body data-game="memory">
+<div class="shell">
+<aside>
+<a class="brand" href="/games/" aria-label="Little Arcade home"><span class="brand-mark">✳</span><span class="brand-name">little arcade<span>.</span></span></a>
+<p class="eyebrow">Your game room</p>
+<nav class="nav" aria-label="Main navigation"><a href="/games/">← All games</a></nav>
+<div class="aside-bottom"><div class="aside-foot">MADE FOR YOUR MINI BREAKS · 2026</div></div>
+</aside>
+<main>
+<div class="topbar"><div class="crumb"><a href="/games/">ARCADE</a> &nbsp;/&nbsp; <b>Memory</b></div><div class="top-actions"><div class="pill"><i class="dot"></i>Game ready</div><div class="avatar" aria-hidden="true">☀️</div></div></div>
+<section class="view active" id="view-memory">
+  <div class="game-heading"><div><h1>Memory</h1><p>Crack the six-color code in ten guesses.</p></div><a class="back-button" href="/games/">← All games</a></div>
+  <div class="game-shell">
+    <div class="game-toolbar"><div class="stats"><div class="stat"><span>Guesses left</span><b id="memory-left">10</b></div><div class="stat"><span>Best</span><b id="memory-best">—</b></div></div><div class="toolbar-actions"><button class="action-button primary" id="memory-new">↻ New game</button></div></div>
+    <p class="memory-instructions">Choose six colors, then submit your guess. Feedback tells you how many colors are in the right spot, without showing which ones.</p>
+    <div class="memory-code" aria-label="Code and guess history">
+      <div class="memory-history-head"><span>Hidden pattern</span><span id="memory-status" aria-live="polite">10 guesses available</span></div>
+      <div class="memory-row memory-secret" id="memory-secret" aria-label="Hidden pattern"></div>
+      <div class="memory-guesses" id="memory-guesses" aria-live="polite"></div>
+      <div class="memory-empty" id="memory-empty">Your guesses will appear here, starting just below the hidden pattern.</div>
+    </div>
+    <div class="memory-editor">
+      <div class="memory-editor-head"><b>Your guess</b><span id="memory-selection">Choose a color for slot 1</span></div>
+      <div class="memory-row memory-current" id="memory-current" aria-label="Current guess"></div>
+      <div class="memory-palette" id="memory-palette" aria-label="Choose a color"></div>
+      <div class="memory-submit-row"><button class="action-button" id="memory-clear">Clear guess</button><button class="action-button primary" id="memory-submit" disabled>Submit guess</button></div>
+    </div>
+  </div>
+</section>
+</main>
+</div>
+<script src="/games/js/memory.js"></script>
+</body>
+</html>
