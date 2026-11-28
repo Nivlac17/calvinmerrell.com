@@ -87,7 +87,4 @@ body[data-game="memory"] .memory-swatch:hover:not(:disabled){transform:translate
 body[data-game="memory"] .memory-swatch:disabled{opacity:.55}
 body[data-game="memory"] .memory-submit-row{display:flex;justify-content:center;gap:9px}
 body[data-game="memory"] .memory-submit-row button:disabled{opacity:.45;cursor:not-allowed}
-.memory-card-art{height:100%;display:grid;grid-template-columns:repeat(3,25px);grid-template-rows:repeat(2,25px);justify-content:center;align-content:center;gap:9px;transform:rotate(-7deg)}
-.memory-card-art i{display:block;border-radius:50%;background:#f06f61;box-shadow:inset 0 -3px #0002,0 3px 8px #45352024;border:2px solid #fff9}
-.memory-card-art i:nth-child(2){background:#e9b83f}.memory-card-art i:nth-child(3){background:#63a66b}.memory-card-art i:nth-child(4){background:#4e8fc4}.memory-card-art i:nth-child(5){background:#9270bd}.memory-card-art i:nth-child(6){background:#d76d9f}
 @media(max-width:620px){body[data-game="memory"] .memory-code,body[data-game="memory"] .memory-editor{padding:13px}body[data-game="memory"] .memory-guess-row{grid-template-columns:16px minmax(0,1fr) 54px;gap:4px}body[data-game="memory"] .memory-guess-row .memory-peg{width:clamp(18px,5.5vw,30px)}body[data-game="memory"] .memory-history-head,body[data-game="memory"] .memory-editor-head{font-size:9px}body[data-game="memory"] .memory-submit-row{justify-content:space-between}}

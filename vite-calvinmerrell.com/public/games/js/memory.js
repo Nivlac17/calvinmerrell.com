@@ -20,6 +20,9 @@
   const leftEl = document.querySelector('#memory-left');
   const bestEl = document.querySelector('#memory-best');
   const selectionEl = document.querySelector('#memory-selection');
+  const winOverlay = document.querySelector('#memory-win-overlay');
+  const winCopy = document.querySelector('#memory-win-copy');
+  const playAgainButton = document.querySelector('#memory-play-again');
   let secret = [];
   let guess = Array(length).fill(null);
   let selectedSlot = 0;
@@ -111,6 +114,8 @@
   }
 
   function startGame() {
+    winOverlay.classList.remove('show');
+    winOverlay.setAttribute('aria-hidden', 'true');
     secret = Array.from({ length }, () => Math.floor(Math.random() * colors.length));
     guess = Array(length).fill(null);
     selectedSlot = 0;
@@ -141,6 +146,10 @@
         bestEl.textContent = `${best}/${maxGuesses}`;
       }
       renderSecret(true);
+      winCopy.textContent = `You solved the pattern in ${guesses} ${guesses === 1 ? 'guess' : 'guesses'}. Great job!`;
+      winOverlay.classList.add('show');
+      winOverlay.setAttribute('aria-hidden', 'false');
+      playAgainButton.focus();
     } else if (guesses === maxGuesses) {
       finished = true;
       statusEl.textContent = 'No guesses left — pattern revealed';
@@ -161,6 +170,7 @@
   });
 
   document.querySelector('#memory-new').addEventListener('click', startGame);
+  playAgainButton.addEventListener('click', startGame);
   renderPalette();
   startGame();
 })();
