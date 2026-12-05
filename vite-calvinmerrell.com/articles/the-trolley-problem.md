@@ -9,6 +9,8 @@ date: 2026-12-04
 
 # The Trolley Problem: Why Saving Five Is Morally Permissible
 
+*Calvin Merrell*
+
 You are trapped in the most traumatic experience of your life. The options are, on one hand, death, and on the other, even more death. An inescapable decision that will haunt you for the rest of your life. This is the situation presented by Philippa Foot, most commonly known as “The Trolley Problem.” You are a conductor, guiding your trolley along the tracks. You come around a bend in the track to find a most horrific sight. Just after the track splits into two directions, you see men on both rail lines. More specifically, five men on the rail line you intended to ride on and one man on the other rail line. Your several-ton trolley car has no time to stop, and no other options than the two rail lines (Thomson 286). What would you do? Choose to do nothing and let five people die? Or is it morally permissible to redirect the trolley and intentionally kill one man? I argue that flipping the switch to kill that one man is morally acceptable, and that it is the best choice in this terrible ultimatum.
 
 ## Impartiality and Reduction of Suffering
