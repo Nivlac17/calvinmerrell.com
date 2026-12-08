@@ -48,7 +48,7 @@ The passages can help the AI use a person’s ideas and language patterns, but t
 
 ## Create a persona from the stories you have
 
-You can start by giving a persona a name, relationship, short introduction, and optional portrait. Then upload `.txt` files containing the person’s writing or stories. Ask a question about a memory, a favorite, or a point of view, and review the source citations alongside the answer. You can add more writing later to give the persona additional context.
+You can start by giving a persona a name, relationship, short introduction, and optional portrait. Then paste a story or upload `.txt`, `.md`, or Word `.docx` files containing the person’s writing. For Google Docs, paste the text or download the document as a Word file first. Ask a question about a memory, a favorite, or a point of view, and review the source citations alongside the answer. You can add more writing later to give the persona additional context.
 
 You do not need a complete archive to begin. A few meaningful letters, stories, or memories can give you a place to start, and every source passage helps you understand the limits and possibilities of the response. As your collection grows, the persona has more material to draw from.
 

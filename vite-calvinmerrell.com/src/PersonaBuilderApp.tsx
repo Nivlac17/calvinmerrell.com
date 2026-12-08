@@ -29,6 +29,9 @@ export default function PersonaBuilderApp() {
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [view, setView] = useState<'home' | 'create' | 'detail'>('home');
   const [editing, setEditing] = useState(false);
+  const [sourceMode, setSourceMode] = useState<'paste' | 'file'>('paste');
+  const [storyTitle, setStoryTitle] = useState('');
+  const [storyText, setStoryText] = useState('');
   const [busy, setBusy] = useState(false);
   const [chatBusy, setChatBusy] = useState(false);
   const [question, setQuestion] = useState('');
@@ -137,11 +140,29 @@ export default function PersonaBuilderApp() {
   async function uploadFiles(persona: Persona, files: File[]) {
     if (!supabase || !user) return;
     for (const file of files) {
-      if (!file.name.toLowerCase().endsWith('.txt') || file.size > 10 * 1024 * 1024) throw new Error('Choose .txt files under 10 MB each.');
+      const extension = file.name.toLowerCase().split('.').pop();
+      if (!extension || !['txt', 'md', 'docx'].includes(extension) || file.size > 10 * 1024 * 1024) throw new Error('Choose TXT, Markdown (.md), or Word (.docx) files under 10 MB each.');
+      let text: string;
+      if (extension === 'docx') {
+        try {
+          const { default: mammoth } = await import('mammoth');
+          const extracted = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+          text = extracted.value;
+        } catch {
+          throw new Error(`Could not read ${file.name}. Download it again as a Word (.docx) document and retry.`);
+        }
+      } else {
+        text = await file.text();
+      }
+      text = text.replace(/\0/g, '').trim();
+      if (text.length < 20) throw new Error(`${file.name} does not contain enough readable text.`);
+      if (text.length > 500_000) throw new Error(`${file.name} must contain under 500,000 characters.`);
       const docId = crypto.randomUUID();
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120);
-      const storagePath = `${user.id}/${persona.id}/${docId}-${safeName}`;
-      const { error: storageError } = await supabase.storage.from('persona-text').upload(storagePath, file, { contentType: 'text/plain' });
+      const textName = `${safeName.replace(/\.[^.]+$/, '')}.txt`;
+      const storagePath = `${user.id}/${persona.id}/${docId}-${textName}`;
+      const textFile = new File([text], textName, { type: 'text/plain' });
+      const { error: storageError } = await supabase.storage.from('persona-text').upload(storagePath, textFile, { contentType: 'text/plain' });
       if (storageError) throw storageError;
       const { error: docError } = await supabase.from('documents').insert({ id: docId, user_id: user.id, persona_id: persona.id, file_name: file.name.slice(0, 255), storage_path: storagePath, status: 'processing' });
       if (docError) { await supabase.storage.from('persona-text').remove([storagePath]); throw docError; }
@@ -175,10 +196,25 @@ export default function PersonaBuilderApp() {
     event.preventDefault(); if (!selected || !supabase) return;
     const form = new FormData(event.currentTarget);
     const files = form.getAll('files').filter((entry): entry is File => entry instanceof File && entry.size > 0);
-    if (!files.length) { setError('Choose at least one .txt file.'); return; }
+    if (!files.length) { setError('Choose at least one document.'); return; }
     setBusy(true); setError(''); setNotice('');
-    try { await uploadFiles(selected, files); setNotice('New text uploaded and indexed.'); event.currentTarget.reset(); await refreshDocumentsAndChat(selected); }
+    try { await uploadFiles(selected, files); setNotice('New sources uploaded and indexed.'); event.currentTarget.reset(); await refreshDocumentsAndChat(selected); }
     catch (cause) { setError(labelError(cause)); await refreshDocumentsAndChat(selected); }
+    finally { setBusy(false); }
+  }
+
+  async function addPastedStory(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); if (!selected || !supabase) return;
+    const title = storyTitle.trim(); const text = storyText.trim();
+    if (!title || !text) { setError('Add a title and some story text.'); return; }
+    setBusy(true); setError(''); setNotice('');
+    try {
+      const file = new File([text], `${title}.txt`, { type: 'text/plain' });
+      await uploadFiles(selected, [file]);
+      setStoryTitle(''); setStoryText('');
+      setNotice('Story added and indexed.');
+      await refreshDocumentsAndChat(selected);
+    } catch (cause) { setError(labelError(cause)); await refreshDocumentsAndChat(selected); }
     finally { setBusy(false); }
   }
 
@@ -220,12 +256,12 @@ export default function PersonaBuilderApp() {
     {view === 'create' && <><button className="pb-back" onClick={() => setView('home')}><ArrowLeft size={15} />All personas</button><PersonaProfileForm onSubmit={(event) => submitPersona(event)} busy={busy} error={error} notice={notice} /></>}
     {view === 'detail' && selected && <><button className="pb-back" onClick={() => { setView('home'); setEditing(false); setError(''); setNotice(''); }}><ArrowLeft size={15} />Your personas</button><section className="pb-profile"><div className="pb-detail-photo">{images[selected.id] ? <img src={images[selected.id]} alt={selected.name} /> : <UserRound size={48} />}</div><div className="pb-profile-copy"><div className="pb-eyebrow">Your person, remembered</div><h1>{selected.name}</h1><p><b>{selected.relationship}{selected.relationship ? ' · ' : ''}</b>{selected.description || 'Add an introduction to help set the scene.'}</p><button className="pb-secondary pb-edit-button" onClick={() => setEditing((open) => !open)}>{editing ? <X size={14} /> : <Pencil size={14} />}{editing ? 'Close editor' : 'Edit persona'}</button></div></section>
       {editing && <PersonaProfileForm persona={selected} onSubmit={(event) => submitPersona(event, selected)} busy={busy} error={error} notice={notice} />}
-      <section className="pb-upload"><div><h2>Add their words</h2><p>Upload plain text files to make this persona searchable.</p></div><form onSubmit={uploadAdditional}><input name="files" type="file" accept=".txt,text/plain" multiple required /><button className="pb-primary" disabled={busy}>{busy ? <LoaderCircle className="pb-spin" size={15} /> : <FilePlus2 size={15} />}Upload files</button></form>{error && !editing && <p className="pb-error">{error}</p>}{notice && !editing && <p className="pb-notice">{notice}</p>}</section>
-      <section className="pb-sources"><div className="pb-section-heading"><div><h2>Source library</h2><p>{documents.filter((doc) => doc.status === 'ready').length} indexed documents</p></div></div>{documents.length ? documents.map((doc) => <div className="pb-doc-row" key={doc.id}><span><FileText size={15} />{doc.file_name}</span><small>{doc.status === 'ready' ? `${doc.chunk_count} passages · Ready` : doc.status}</small></div>) : <div className="pb-empty">Upload a text file to start building this person’s archive.</div>}</section>
+      <section className="pb-upload"><div className="pb-upload-head"><h2>Add their words</h2><p>Paste a story or upload a document to make this persona searchable.</p></div><div className="pb-source-tabs" role="group" aria-label="Choose how to add information"><button type="button" className={sourceMode === 'paste' ? 'active' : ''} aria-pressed={sourceMode === 'paste'} onClick={() => { setSourceMode('paste'); setError(''); }}>Paste a story</button><button type="button" className={sourceMode === 'file' ? 'active' : ''} aria-pressed={sourceMode === 'file'} onClick={() => { setSourceMode('file'); setError(''); }}>Upload documents</button></div>{sourceMode === 'paste' ? <form className="pb-paste-form" onSubmit={addPastedStory}><label>Story title<input value={storyTitle} onChange={(event) => setStoryTitle(event.target.value)} maxLength={120} placeholder="e.g. The summer we moved west" required /></label><label>Story or notes<textarea value={storyText} onChange={(event) => setStoryText(event.target.value)} maxLength={500000} rows={6} placeholder="Paste a story, letter, memory, or other writing here…" required /></label><button className="pb-primary" disabled={busy || !storyTitle.trim() || !storyText.trim()}>{busy ? <LoaderCircle className="pb-spin" size={15} /> : <FilePlus2 size={15} />}Add and index story</button></form> : <form className="pb-file-form" onSubmit={uploadAdditional}><input name="files" type="file" accept=".txt,.md,.docx,text/plain,text/markdown,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple required /><button className="pb-primary" disabled={busy}>{busy ? <LoaderCircle className="pb-spin" size={15} /> : <FilePlus2 size={15} />}Upload and index</button><small>TXT, Markdown, or Word (.docx), up to 10 MB each. For Google Docs, paste the text or download as a Word document first.</small></form>}{error && !editing && <p className="pb-error">{error}</p>}{notice && !editing && <p className="pb-notice">{notice}</p>}</section>
+      <section className="pb-sources"><div className="pb-section-heading"><div><h2>Source library</h2><p>{documents.filter((doc) => doc.status === 'ready').length} indexed documents</p></div></div>{documents.length ? documents.map((doc) => <div className="pb-doc-row" key={doc.id}><span><FileText size={15} />{doc.file_name}</span><small>{doc.status === 'ready' ? `${doc.chunk_count} passages · Ready` : doc.status}</small></div>) : <div className="pb-empty">Paste a story or upload a document to start building this person’s archive.</div>}</section>
       <section className="pb-chat"><div className="pb-chat-heading"><div><h2>Ask a question</h2><p>Answers are AI-generated best guesses grounded in the uploaded writing.</p></div><Sparkles size={18} /></div><div className="pb-messages">{!messages.length && <div className="pb-chat-empty">{documents.some((doc) => doc.status === 'ready') ? 'Ask about a memory, a favorite, or a point of view.' : 'Add and index a text file before asking questions.'}</div>}{messages.map((message) => <article className={`pb-bubble ${message.role}`} key={message.id}>{message.content}{!!message.sources?.length && <div className="pb-citations">Sources: {message.sources.map((source) => <span key={source.label} title={source.excerpt}>{source.label} · {source.fileName}, passage {source.passage}</span>)}</div>}</article>)}{chatBusy && <article className="pb-bubble assistant"><LoaderCircle className="pb-spin" size={14} /> Looking through their writing…</article>}</div>{error && !editing && <p className="pb-error">{error}</p>}<form className="pb-ask" onSubmit={askQuestion}><textarea value={question} onChange={(event) => setQuestion(event.target.value)} placeholder="Ask something about this person…" rows={1} maxLength={2000} /><button className="pb-primary" disabled={chatBusy || !question.trim()}><ArrowUp size={16} />Ask</button></form></section><footer className="pb-footer">This persona is an AI-generated interpretation of uploaded material—not the person themselves.</footer></>}
   </main>;
 }
 
 function PersonaProfileForm({ persona, onSubmit, busy, error, notice }: { persona?: Persona; onSubmit: (event: FormEvent<HTMLFormElement>) => void; busy: boolean; error: string; notice: string }) {
-  return <section className="pb-form-card"><div className="pb-eyebrow">{persona ? 'Update their profile' : 'A new story'}</div><h2>{persona ? 'Edit persona' : 'Create a persona'}</h2><p>Start with the person’s profile. You can add their words now or upload more later.</p><form className="pb-profile-form" onSubmit={onSubmit}><label>Name<input name="name" defaultValue={persona?.name} required maxLength={80} placeholder="e.g. Grandma June" /></label><label>Your relationship<input name="relationship" defaultValue={persona?.relationship ?? ''} maxLength={100} placeholder="e.g. Grandmother" /></label><label className="pb-wide">A short introduction<textarea name="description" defaultValue={persona?.description ?? ''} maxLength={600} placeholder="Who are they? What should someone know before asking a question?" /></label><label className="pb-wide">Portrait (optional)<input name="image" type="file" accept="image/jpeg,image/png,image/webp" /></label>{!persona && <label className="pb-wide">Text files (optional)<input name="files" type="file" accept=".txt,text/plain" multiple /></label>}{error && <p className="pb-error pb-wide">{error}</p>}{notice && <p className="pb-notice pb-wide">{notice}</p>}<div className="pb-form-actions pb-wide"><span>Text files must be `.txt` and under 10 MB each.</span><button className="pb-primary" disabled={busy}>{busy ? <LoaderCircle size={15} className="pb-spin" /> : null}{persona ? 'Save changes' : 'Create persona'}</button></div></form></section>;
+  return <section className="pb-form-card"><div className="pb-eyebrow">{persona ? 'Update their profile' : 'A new story'}</div><h2>{persona ? 'Edit persona' : 'Create a persona'}</h2><p>Start with the person’s profile. You can add their words now or upload more later.</p><form className="pb-profile-form" onSubmit={onSubmit}><label>Name<input name="name" defaultValue={persona?.name} required maxLength={80} placeholder="e.g. Grandma June" /></label><label>Your relationship<input name="relationship" defaultValue={persona?.relationship ?? ''} maxLength={100} placeholder="e.g. Grandmother" /></label><label className="pb-wide">A short introduction<textarea name="description" defaultValue={persona?.description ?? ''} maxLength={600} placeholder="Who are they? What should someone know before asking a question?" /></label><label className="pb-wide">Portrait (optional)<input name="image" type="file" accept="image/jpeg,image/png,image/webp" /></label>{!persona && <label className="pb-wide">Text files (optional)<input name="files" type="file" accept=".txt,.md,.docx,text/plain,text/markdown,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple /></label>}{error && <p className="pb-error pb-wide">{error}</p>}{notice && <p className="pb-notice pb-wide">{notice}</p>}<div className="pb-form-actions pb-wide"><span>TXT, Markdown, or Word (.docx) files under 10 MB each.</span><button className="pb-primary" disabled={busy}>{busy ? <LoaderCircle size={15} className="pb-spin" /> : null}{persona ? 'Save changes' : 'Create persona'}</button></div></form></section>;
 }
