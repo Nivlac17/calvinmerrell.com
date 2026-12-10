@@ -62,16 +62,19 @@ export default function PersonaBuilderApp() {
 
   const refreshDocumentsAndChat = useCallback(async (persona: Persona) => {
     if (!supabase || !user) return;
-    const [{ data: docs }, { data: conversations }] = await Promise.all([
+    const [{ data: docs, error: docsError }, { data: conversations, error: conversationsError }] = await Promise.all([
       supabase.from('documents').select('id,file_name,status,chunk_count,uploaded_at').eq('persona_id', persona.id).order('uploaded_at', { ascending: false }),
       supabase.from('conversations').select('id').eq('persona_id', persona.id).order('created_at', { ascending: false }).limit(1),
     ]);
+    if (docsError) setError(docsError.message);
+    if (conversationsError) { setError(conversationsError.message); return; }
     setDocuments((docs ?? []) as DocumentRow[]);
     const conversation = conversations?.[0];
     setConversationId(conversation?.id ?? null);
     if (!conversation) { setMessages([]); return; }
-    const { data: rows } = await supabase.from('messages').select('id,role,content,sources').eq('conversation_id', conversation.id).order('created_at', { ascending: true }).limit(80);
-    setMessages((rows ?? []).map((row: any) => ({ id: row.id, role: row.role, content: row.content, sources: row.sources ?? [] })) as Message[]);
+    const { data: rows, error: messagesError } = await supabase.from('messages').select('id,role,content,sources').eq('conversation_id', conversation.id).order('created_at', { ascending: false }).limit(80);
+    if (messagesError) { setError(messagesError.message); return; }
+    setMessages((rows ?? []).reverse().map((row: any) => ({ id: row.id, role: row.role, content: row.content, sources: row.sources ?? [] })) as Message[]);
   }, [user]);
 
   useEffect(() => {
