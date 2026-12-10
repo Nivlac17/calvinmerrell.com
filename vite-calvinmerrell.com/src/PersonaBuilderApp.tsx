@@ -40,6 +40,9 @@ export default function PersonaBuilderApp() {
   const [question, setQuestion] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [email, setEmail] = useState('');
+  const [recoveryMode, setRecoveryMode] = useState(false);
+  const [recoveryComplete, setRecoveryComplete] = useState(false);
 
   const refreshPersonas = useCallback(async () => {
     if (!supabase || !user) return;
@@ -73,7 +76,15 @@ export default function PersonaBuilderApp() {
   useEffect(() => {
     if (!supabase) { setChecking(false); return; }
     supabase.auth.getUser().then(({ data }) => { setUser(data.user); setChecking(false); });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user ?? null));
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      setUser(session?.user ?? null);
+      if (event === 'PASSWORD_RECOVERY') {
+        setRecoveryMode(true);
+        setRecoveryComplete(false);
+        setError('');
+        setNotice('');
+      }
+    });
     return () => listener.subscription.unsubscribe();
   }, []);
 
@@ -98,10 +109,39 @@ export default function PersonaBuilderApp() {
   async function signInEmail(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (!supabase) return;
     const data = new FormData(event.currentTarget);
-    const email = String(data.get('email') ?? '').trim(); const password = String(data.get('password') ?? '');
+    const emailAddress = String(data.get('email') ?? '').trim(); const password = String(data.get('password') ?? '');
     setBusy(true); setError(''); setNotice('');
-    const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
+    const { error: authError } = await supabase.auth.signInWithPassword({ email: emailAddress, password });
     if (authError) setError(authError.message);
+    setBusy(false);
+  }
+
+  async function sendPasswordReset() {
+    if (!supabase) return;
+    const emailAddress = email.trim();
+    if (!emailAddress || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailAddress)) {
+      setError('Enter a valid email address above first.');
+      setNotice('');
+      return;
+    }
+    setBusy(true); setError(''); setNotice('');
+    const { error: authError } = await supabase.auth.resetPasswordForEmail(emailAddress, { redirectTo: origin });
+    if (authError) setError(authError.message);
+    else setNotice('If an account exists for that email, reset instructions are on the way.');
+    setBusy(false);
+  }
+
+  async function updatePassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); if (!supabase) return;
+    const data = new FormData(event.currentTarget);
+    const password = String(data.get('password') ?? '');
+    const confirmation = String(data.get('confirmation') ?? '');
+    if (password.length < 8) { setError('Use a password with at least 8 characters.'); return; }
+    if (password !== confirmation) { setError('Those passwords do not match.'); return; }
+    setBusy(true); setError(''); setNotice('');
+    const { error: authError } = await supabase.auth.updateUser({ password });
+    if (authError) setError(authError.message);
+    else setRecoveryComplete(true);
     setBusy(false);
   }
 
@@ -264,9 +304,10 @@ export default function PersonaBuilderApp() {
 
   if (checking) return <main className="pb-app"><div className="pb-loading"><LoaderCircle className="pb-spin" />Loading PersonaBuilder…</div></main>;
   if (!supabase) return <main className="pb-app"><section className="pb-auth-card"><div className="pb-brand"><span>p</span> PersonaBuilder</div><h1>Keep their stories close.</h1><p>Connect Supabase to enable accounts, private personas, and searchable writing.</p><div className="pb-error">Set <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> in the site’s local environment and GitHub Actions.</div></section></main>;
+  if (recoveryMode) return <main className="pb-app"><section className="pb-auth-card"><div className="pb-brand"><span>p</span> PersonaBuilder</div><div className="pb-eyebrow">Account recovery</div><h1>{recoveryComplete ? 'Password updated.' : 'Choose a new password.'}</h1><p>{recoveryComplete ? 'Your password has been changed. Continue to your persona library.' : 'Enter and confirm a new password to finish recovering your account.'}</p>{recoveryComplete ? <button className="pb-primary" onClick={() => { setRecoveryMode(false); setRecoveryComplete(false); setView('home'); }}>Continue to PersonaBuilder</button> : <form className="pb-auth-form" onSubmit={updatePassword}><label>New password<input name="password" type="password" autoComplete="new-password" minLength={8} required placeholder="At least 8 characters" /></label><label>Confirm new password<input name="confirmation" type="password" autoComplete="new-password" minLength={8} required placeholder="Enter the new password again" /></label><button className="pb-primary" disabled={busy}>{busy ? 'Updating password…' : 'Update password'}</button></form>}{error && <p className="pb-error" role="alert">{error}</p>}{notice && <p className="pb-notice" role="status">{notice}</p>}</section></main>;
   if (!user) return <main className="pb-app"><section className="pb-auth-card"><div className="pb-brand"><span>p</span> PersonaBuilder</div><div className="pb-eyebrow">A life, in their words</div><h1>Keep their stories close.</h1><p>Build a thoughtful AI persona from the writing and memories you provide. Ask questions and see the words behind every answer.</p>
-    <form className="pb-auth-form" onSubmit={signInEmail}><label>Email<input name="email" type="email" autoComplete="email" required placeholder="you@example.com" /></label><label>Password<input name="password" type="password" autoComplete="current-password" minLength={8} required placeholder="At least 8 characters" /></label><button className="pb-primary" disabled={busy}>{busy ? 'Please wait…' : 'Sign in with email'}</button></form>
-    <form className="pb-auth-form" onSubmit={createAccount}><label>Create an account<input name="email" type="email" autoComplete="email" required placeholder="Email address" /></label><label>Password<input name="password" type="password" autoComplete="new-password" minLength={8} required placeholder="At least 8 characters" /></label><button className="pb-secondary" disabled={busy}>Create account</button></form>
+    <form className="pb-auth-form" onSubmit={signInEmail}><label>Email<input name="email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required placeholder="you@example.com" /></label><label>Password<input name="password" type="password" autoComplete="current-password" minLength={8} required placeholder="At least 8 characters" /></label><button type="button" className="pb-text-button" onClick={sendPasswordReset} disabled={busy}>{busy ? 'Sending reset email…' : 'Forgot password?'}</button><button className="pb-primary" disabled={busy}>{busy ? 'Please wait…' : 'Sign in with email'}</button></form>
+    <form className="pb-auth-form" onSubmit={createAccount}><label>Create an account<input name="email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required placeholder="Email address" /></label><label>Password<input name="password" type="password" autoComplete="new-password" minLength={8} required placeholder="At least 8 characters" /></label><button className="pb-secondary" disabled={busy}>Create account</button></form>
     <div className="pb-or"><span>or</span></div><button className="pb-google" onClick={signInGoogle} disabled={busy}><b>G</b> Continue with Google</button>
     {error && <p className="pb-error">{error}</p>}{notice && <p className="pb-notice">{notice}</p>}<p className="pb-disclaimer">AI answers are best guesses grounded in the writing you upload.</p></section></main>;
 
