@@ -118,6 +118,7 @@ export default function PersonaBuilderApp() {
     const name = form.name.trim();
     if (!name) throw new Error('Enter a name for this persona.');
     let imagePath = existing?.image_path ?? null;
+    let newImagePath: string | null = null;
     if (form.image && form.image.size > 0) {
       if (!['image/jpeg', 'image/png', 'image/webp'].includes(form.image.type) || form.image.size > 5 * 1024 * 1024) throw new Error('Use a JPG, PNG, or WebP image under 5 MB.');
       const ext = form.image.type.split('/')[1];
@@ -125,11 +126,21 @@ export default function PersonaBuilderApp() {
       const { error: uploadError } = await supabase.storage.from('persona-images').upload(nextPath, form.image, { contentType: form.image.type });
       if (uploadError) throw uploadError;
       imagePath = nextPath;
-      if (existing?.image_path) await supabase.storage.from('persona-images').remove([existing.image_path]);
+      newImagePath = nextPath;
     }
     if (existing) {
       const { data, error: updateError } = await supabase.from('personas').update({ name, description: form.description.trim(), relationship: form.relationship.trim(), image_path: imagePath }).eq('id', existing.id).select('*').single();
-      if (updateError) throw updateError;
+      if (updateError) {
+        if (newImagePath) {
+          const { error: cleanupError } = await supabase.storage.from('persona-images').remove([newImagePath]);
+          if (cleanupError) console.error('Could not clean up the replacement persona image.', cleanupError.message);
+        }
+        throw updateError;
+      }
+      if (newImagePath && existing.image_path) {
+        const { error: removeError } = await supabase.storage.from('persona-images').remove([existing.image_path]);
+        if (removeError) console.error('Could not remove the replaced persona image.', removeError.message);
+      }
       return data as Persona;
     }
     const { data, error: insertError } = await supabase.from('personas').insert({ user_id: user.id, name, description: form.description.trim(), relationship: form.relationship.trim(), image_path: imagePath }).select('*').single();
