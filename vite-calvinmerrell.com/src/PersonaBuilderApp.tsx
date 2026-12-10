@@ -41,6 +41,7 @@ export default function PersonaBuilderApp() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [email, setEmail] = useState('');
+  const [authMode, setAuthMode] = useState<'sign-in' | 'create-account'>('sign-in');
   const [recoveryMode, setRecoveryMode] = useState(false);
   const [recoveryComplete, setRecoveryComplete] = useState(false);
 
@@ -159,7 +160,7 @@ export default function PersonaBuilderApp() {
 
   async function signOut() {
     if (!supabase) return;
-    await supabase.auth.signOut(); setSelected(null); setView('home'); setPersonas([]); setMessages([]);
+    await supabase.auth.signOut(); setAuthMode('sign-in'); setSelected(null); setView('home'); setPersonas([]); setMessages([]);
   }
 
   async function savePersona(form: PersonaForm, existing?: Persona) {
@@ -305,11 +306,32 @@ export default function PersonaBuilderApp() {
   if (checking) return <main className="pb-app"><div className="pb-loading"><LoaderCircle className="pb-spin" />Loading PersonaBuilder…</div></main>;
   if (!supabase) return <main className="pb-app"><section className="pb-auth-card"><div className="pb-brand"><span>p</span> PersonaBuilder</div><h1>Keep their stories close.</h1><p>Connect Supabase to enable accounts, private personas, and searchable writing.</p><div className="pb-error">Set <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> in the site’s local environment and GitHub Actions.</div></section></main>;
   if (recoveryMode) return <main className="pb-app"><section className="pb-auth-card"><div className="pb-brand"><span>p</span> PersonaBuilder</div><div className="pb-eyebrow">Account recovery</div><h1>{recoveryComplete ? 'Password updated.' : 'Choose a new password.'}</h1><p>{recoveryComplete ? 'Your password has been changed. Continue to your persona library.' : 'Enter and confirm a new password to finish recovering your account.'}</p>{recoveryComplete ? <button className="pb-primary" onClick={() => { setRecoveryMode(false); setRecoveryComplete(false); setView('home'); }}>Continue to PersonaBuilder</button> : <form className="pb-auth-form" onSubmit={updatePassword}><label>New password<input name="password" type="password" autoComplete="new-password" minLength={8} required placeholder="At least 8 characters" /></label><label>Confirm new password<input name="confirmation" type="password" autoComplete="new-password" minLength={8} required placeholder="Enter the new password again" /></label><button className="pb-primary" disabled={busy}>{busy ? 'Updating password…' : 'Update password'}</button></form>}{error && <p className="pb-error" role="alert">{error}</p>}{notice && <p className="pb-notice" role="status">{notice}</p>}</section></main>;
-  if (!user) return <main className="pb-app"><section className="pb-auth-card"><div className="pb-brand"><span>p</span> PersonaBuilder</div><div className="pb-eyebrow">A life, in their words</div><h1>Keep their stories close.</h1><p>Build a thoughtful AI persona from the writing and memories you provide. Ask questions and see the words behind every answer.</p>
-    <form className="pb-auth-form" onSubmit={signInEmail}><label>Email<input name="email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required placeholder="you@example.com" /></label><label>Password<input name="password" type="password" autoComplete="current-password" minLength={8} required placeholder="At least 8 characters" /></label><button type="button" className="pb-text-button" onClick={sendPasswordReset} disabled={busy}>{busy ? 'Sending reset email…' : 'Forgot password?'}</button><button className="pb-primary" disabled={busy}>{busy ? 'Please wait…' : 'Sign in with email'}</button></form>
-    <form className="pb-auth-form" onSubmit={createAccount}><label>Create an account<input name="email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required placeholder="Email address" /></label><label>Password<input name="password" type="password" autoComplete="new-password" minLength={8} required placeholder="At least 8 characters" /></label><button className="pb-secondary" disabled={busy}>Create account</button></form>
-    <div className="pb-or"><span>or</span></div><button className="pb-google" onClick={signInGoogle} disabled={busy}><b>G</b> Continue with Google</button>
-    {error && <p className="pb-error">{error}</p>}{notice && <p className="pb-notice">{notice}</p>}<p className="pb-disclaimer">AI answers are best guesses grounded in the writing you upload.</p></section></main>;
+  if (!user) return <main className="pb-app"><section className="pb-auth-card">
+    <div className="pb-brand"><span>p</span> PersonaBuilder</div>
+    <div className="pb-eyebrow">A life, in their words</div>
+    <h1>{authMode === 'sign-in' ? 'Keep their stories close.' : 'Create your account.'}</h1>
+    <p>{authMode === 'sign-in' ? 'Build a thoughtful AI persona from the writing and memories you provide. Ask questions and see the words behind every answer.' : 'Start a private persona library from the writing and memories you provide.'}</p>
+    {authMode === 'sign-in' ? <>
+      <form className="pb-auth-form" onSubmit={signInEmail}>
+        <label>Email<input name="email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required placeholder="you@example.com" /></label>
+        <label>Password<input name="password" type="password" autoComplete="current-password" minLength={8} required placeholder="At least 8 characters" /></label>
+        <button type="button" className="pb-text-button" onClick={sendPasswordReset} disabled={busy}>{busy ? 'Sending reset email…' : 'Forgot password?'}</button>
+        <button className="pb-primary" disabled={busy}>{busy ? 'Please wait…' : 'Sign in with email'}</button>
+      </form>
+      <div className="pb-auth-switch"><span>New to PersonaBuilder?</span><button type="button" className="pb-text-button" onClick={() => { setAuthMode('create-account'); setError(''); setNotice(''); }}>Create an account</button></div>
+    </> : <>
+      <form className="pb-auth-form" onSubmit={createAccount}>
+        <label>Email<input name="email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required placeholder="you@example.com" /></label>
+        <label>Password<input name="password" type="password" autoComplete="new-password" minLength={8} required placeholder="At least 8 characters" /></label>
+        <button className="pb-primary" disabled={busy}>{busy ? 'Creating account…' : 'Create account'}</button>
+      </form>
+      <div className="pb-auth-switch"><span>Already have an account?</span><button type="button" className="pb-text-button" onClick={() => { setAuthMode('sign-in'); setError(''); setNotice(''); }}>Sign in</button></div>
+    </>}
+    <div className="pb-or"><span>or</span></div>
+    <button className="pb-google" onClick={signInGoogle} disabled={busy}><b>G</b> Continue with Google</button>
+    {error && <p className="pb-error" role="alert">{error}</p>}{notice && <p className="pb-notice" role="status">{notice}</p>}
+    <p className="pb-disclaimer">AI answers are best guesses grounded in the writing you upload.</p>
+  </section></main>;
 
   return <main className="pb-app">
     <div className="pb-topline"><div className="pb-brand"><span>p</span> PersonaBuilder</div><div className="pb-account"><span>{user.email}</span><button onClick={signOut}>Sign out</button></div></div>
