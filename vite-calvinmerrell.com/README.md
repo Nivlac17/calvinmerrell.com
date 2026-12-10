@@ -44,17 +44,17 @@ The build only adds the Google tag when the variable contains a valid Measuremen
 To enable Analytics in a local production build, create an ignored `.env.local` file in this project folder with `VITE_GA_MEASUREMENT_ID=G-RQR96YE3ZD`.
 
 
-## PersonaBuilder
+## DustSpeakers
 
-The PersonaBuilder frontend is part of this Vite site and is served at `/PersonaBuilder/`. It uses Supabase Auth for email/password accounts and Google OAuth, Supabase Postgres/Storage for each user’s personas and writing, and Supabase Edge Functions for private OpenAI calls. Supabase Auth hashes passwords; this site never stores passwords in its own tables.
+The DustSpeakers frontend is part of this Vite site and is served at `/DustSpeakers/`. It uses Supabase Auth for email/password accounts and Google OAuth, Supabase Postgres/Storage for each user’s personas and writing, and Supabase Edge Functions for private OpenAI calls. Supabase Auth hashes passwords; this site never stores passwords in its own tables.
 
 Persona sources can be pasted directly or uploaded as `.txt`, `.md`, or Word `.docx` files. Google Docs can be pasted or downloaded as a Word document. Uploaded documents are converted to plain text in the browser before being sent to the existing private storage and indexing flow.
 
 ### Configure the services
 
 1. In the `Nivlac17/452-Final-Project` repository, apply `web/supabase/migrations/0001_initial_schema.sql` to the Supabase project. From that repository’s `web/` folder, deploy `process-document` and `ask-persona` with the Supabase CLI. Store `OPENAI_API_KEY` as a Supabase Edge Function secret. The key must not be added to this static site or to a `VITE_` variable.
-2. In Supabase Auth → URL Configuration, set the Site URL to `https://calvinmerrell.com/PersonaBuilder/` and allow both `https://calvinmerrell.com/PersonaBuilder/` and `http://localhost:5173/PersonaBuilder/` as redirect URLs. Enable Email under Auth → Providers. Google OAuth can be configured later if needed.
+2. In Supabase Auth → URL Configuration, keep the existing `https://calvinmerrell.com/PersonaBuilder/` callback URL allowed. DustSpeakers sends authentication redirects through this compatibility route, which forwards to `/DustSpeakers/` while preserving confirmation, recovery, and OAuth parameters. For local work, also allow `http://localhost:5173/PersonaBuilder/`. Enable Email under Auth → Providers. Google OAuth can be configured later if needed.
 3. In this GitHub repository’s **Settings → Secrets and variables → Actions**, add `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. These are the public browser URL/key, not the OpenAI secret. The deployment workflow injects them during the site build.
-4. For local work, `.env.local` can contain `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. It is ignored by Git. Run `npm run dev`, then open `http://localhost:5173/PersonaBuilder/`.
+4. For local work, `.env.local` can contain `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. It is ignored by Git. Run `npm run dev`, then open `http://localhost:5173/DustSpeakers/`.
 
 The site deploy workflow publishes changes pushed to `main`.

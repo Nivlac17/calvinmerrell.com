@@ -1,7 +1,7 @@
 import { type FormEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
 import { ArrowLeft, ArrowRight, ArrowUp, ChevronDown, FilePlus2, FileText, LoaderCircle, Pencil, Plus, Sparkles, UserRound, X } from 'lucide-react';
-import './PersonaBuilder.css';
+import './DustSpeakers.css';
 import HaroldDemoPage from './HaroldDemoPage';
 
 type Persona = { id: string; user_id: string; name: string; description: string; relationship: string; image_path: string | null; created_at: string };
@@ -19,7 +19,7 @@ function labelError(error: unknown) {
   return 'Something went wrong. Please try again.';
 }
 
-export default function PersonaBuilderApp() {
+export default function DustSpeakersApp() {
   const [user, setUser] = useState<User | null>(null);
   const [checking, setChecking] = useState(Boolean(supabase));
   const [personas, setPersonas] = useState<Persona[]>([]);
@@ -102,6 +102,8 @@ export default function PersonaBuilderApp() {
     if (messagesContainer) messagesContainer.scrollTop = messagesContainer.scrollHeight;
   }, [messages, chatBusy, selected?.id, view]);
 
+  // Keep Supabase's existing allowlisted callback URL; the static compatibility
+  // page forwards auth parameters to the new branded route.
   const origin = useMemo(() => `${window.location.origin}/PersonaBuilder/`, []);
 
   async function signInGoogle() {
@@ -309,11 +311,11 @@ export default function PersonaBuilderApp() {
 
   const isHaroldDemo = new URLSearchParams(window.location.search).get('demo') === 'harold';
   if (isHaroldDemo) return <HaroldDemoPage />;
-  if (checking) return <main className="pb-app"><div className="pb-loading"><LoaderCircle className="pb-spin" />Loading PersonaBuilder…</div></main>;
-  if (!supabase) return <main className="pb-app"><section className="pb-auth-card"><div className="pb-brand"><span>p</span> PersonaBuilder</div><h1>Keep their stories close.</h1><p>Connect Supabase to enable accounts, private personas, and searchable writing.</p><div className="pb-error">Set <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> in the site’s local environment and GitHub Actions.</div></section></main>;
-  if (recoveryMode) return <main className="pb-app"><section className="pb-auth-card"><div className="pb-brand"><span>p</span> PersonaBuilder</div><div className="pb-eyebrow">Account recovery</div><h1>{recoveryComplete ? 'Password updated.' : 'Choose a new password.'}</h1><p>{recoveryComplete ? 'Your password has been changed. Continue to your persona library.' : 'Enter and confirm a new password to finish recovering your account.'}</p>{recoveryComplete ? <button className="pb-primary" onClick={() => { setRecoveryMode(false); setRecoveryComplete(false); setView('home'); }}>Continue to PersonaBuilder</button> : <form className="pb-auth-form" onSubmit={updatePassword}><label>New password<input name="password" type="password" autoComplete="new-password" minLength={8} required placeholder="At least 8 characters" /></label><label>Confirm new password<input name="confirmation" type="password" autoComplete="new-password" minLength={8} required placeholder="Enter the new password again" /></label><button className="pb-primary" disabled={busy}>{busy ? 'Updating password…' : 'Update password'}</button></form>}{error && <p className="pb-error" role="alert">{error}</p>}{notice && <p className="pb-notice" role="status">{notice}</p>}</section></main>;
+  if (checking) return <main className="pb-app"><div className="pb-loading"><LoaderCircle className="pb-spin" />Loading DustSpeakers…</div></main>;
+  if (!supabase) return <main className="pb-app"><section className="pb-auth-card"><div className="pb-brand"><span>D</span> DustSpeakers</div><h1>Keep their stories close.</h1><p>Connect Supabase to enable accounts, private personas, and searchable writing.</p><div className="pb-error">Set <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> in the site’s local environment and GitHub Actions.</div></section></main>;
+  if (recoveryMode) return <main className="pb-app"><section className="pb-auth-card"><div className="pb-brand"><span>D</span> DustSpeakers</div><div className="pb-eyebrow">Account recovery</div><h1>{recoveryComplete ? 'Password updated.' : 'Choose a new password.'}</h1><p>{recoveryComplete ? 'Your password has been changed. Continue to your persona library.' : 'Enter and confirm a new password to finish recovering your account.'}</p>{recoveryComplete ? <button className="pb-primary" onClick={() => { setRecoveryMode(false); setRecoveryComplete(false); setView('home'); }}>Continue to DustSpeakers</button> : <form className="pb-auth-form" onSubmit={updatePassword}><label>New password<input name="password" type="password" autoComplete="new-password" minLength={8} required placeholder="At least 8 characters" /></label><label>Confirm new password<input name="confirmation" type="password" autoComplete="new-password" minLength={8} required placeholder="Enter the new password again" /></label><button className="pb-primary" disabled={busy}>{busy ? 'Updating password…' : 'Update password'}</button></form>}{error && <p className="pb-error" role="alert">{error}</p>}{notice && <p className="pb-notice" role="status">{notice}</p>}</section></main>;
   if (!user) return <main className="pb-app"><section className="pb-auth-card">
-    <div className="pb-brand"><span>p</span> PersonaBuilder</div>
+    <div className="pb-brand"><span>D</span> DustSpeakers</div>
     <div className="pb-eyebrow">A life, in their words</div>
     <h1>{authMode === 'sign-in' ? 'Keep their stories close.' : 'Create your account.'}</h1>
     <p>{authMode === 'sign-in' ? 'Build a thoughtful AI persona from the writing and memories you provide. Ask questions and see the words behind every answer.' : 'Start a private persona library from the writing and memories you provide.'}</p>
@@ -325,7 +327,7 @@ export default function PersonaBuilderApp() {
         <button className="pb-primary" disabled={busy}>{busy ? 'Please wait…' : 'Sign in with email'}</button>
       </form>
       <a className="pb-demo-cta" href="?demo=harold"><span><b>Try the public demo</b><small>Ask Harold a question · No account needed</small></span><ArrowRight size={16} /></a>
-      <div className="pb-auth-switch"><span>New to PersonaBuilder?</span><button type="button" className="pb-text-button" onClick={() => { setAuthMode('create-account'); setError(''); setNotice(''); }}>Create an account</button></div>
+      <div className="pb-auth-switch"><span>New to DustSpeakers?</span><button type="button" className="pb-text-button" onClick={() => { setAuthMode('create-account'); setError(''); setNotice(''); }}>Create an account</button></div>
     </> : <>
       <form className="pb-auth-form" onSubmit={createAccount}>
         <label>Email<input name="email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required placeholder="you@example.com" /></label>
@@ -341,7 +343,7 @@ export default function PersonaBuilderApp() {
   </section></main>;
 
   return <main className="pb-app">
-    <div className="pb-topline"><div className="pb-brand"><span>p</span> PersonaBuilder</div><div className="pb-account"><span>{user.email}</span><button onClick={signOut}>Sign out</button></div></div>
+    <div className="pb-topline"><div className="pb-brand"><span>D</span> DustSpeakers</div><div className="pb-account"><span>{user.email}</span><button onClick={signOut}>Sign out</button></div></div>
     {view === 'home' && <><section className="pb-hero"><div className="pb-eyebrow"><Sparkles size={13} /> Your people, remembered</div><h1>Who would you like<br />to spend time with?</h1><p>Choose a persona to ask a question, revisit their stories, or add more of what they shared.</p></section><div className="pb-section-heading"><div><h2>Your personas</h2><p>{personas.length} {personas.length === 1 ? 'story' : 'stories'} in your collection</p></div></div><section className="pb-grid"><button className="pb-create-card" onClick={() => { setError(''); setNotice(''); setView('create'); }}><span><Plus size={28} /></span><b>Create a persona</b></button>{personas.map((persona) => <button className="pb-persona-card" key={persona.id} onClick={() => { setSourcesExpanded(false); setWordsExpanded(false); setSelected(persona); setView('detail'); }}><div className="pb-portrait">{images[persona.id] ? <img src={images[persona.id]} alt={persona.name} /> : <UserRound size={54} />}<div><b>{persona.name}</b><span>{persona.relationship || 'A person worth remembering'}</span></div></div></button>)}</section><footer className="pb-footer">A best guess, grounded in their words. Every answer points to the stories it draws from.</footer></>}
     {view === 'create' && <><button className="pb-back" onClick={() => setView('home')}><ArrowLeft size={15} />All personas</button><PersonaProfileForm onSubmit={(event) => submitPersona(event)} busy={busy} error={error} notice={notice} /></>}
     {view === 'detail' && selected && <><button className="pb-back" onClick={() => { setSourcesExpanded(false); setWordsExpanded(false); setView('home'); setEditing(false); setError(''); setNotice(''); }}><ArrowLeft size={15} />Your personas</button><section className="pb-profile"><div className="pb-detail-photo">{images[selected.id] ? <img src={images[selected.id]} alt={selected.name} /> : <UserRound size={48} />}</div><div className="pb-profile-copy"><div className="pb-eyebrow">Your person, remembered</div><h1>{selected.name}</h1><p><b>{selected.relationship}{selected.relationship ? ' · ' : ''}</b>{selected.description || 'Add an introduction to help set the scene.'}</p><button className="pb-secondary pb-edit-button" onClick={() => setEditing((open) => !open)}>{editing ? <X size={14} /> : <Pencil size={14} />}{editing ? 'Close editor' : 'Edit persona'}</button></div></section>

@@ -155,16 +155,23 @@ function generateStaticArticleRoutes(): Plugin {
         await writeFile(resolve(routeDirectory, 'index.html'), articleHtml);
       }
 
-      const personaBuilderHtml = pageHtml(
+      const DustSpeakersHtml = pageHtml(
         html,
         'en',
-        'PersonaBuilder | Calvin W. Merrell',
-        'Create evidence-grounded AI personas from writing and memories.',
-        'https://calvinmerrell.com/PersonaBuilder/',
+        'DustSpeakers | Calvin W. Merrell',
+        'Keep family stories and memories close, and ask questions grounded in their words.',
+        'https://calvinmerrell.com/DustSpeakers/',
       );
-      const personaBuilderDirectory = resolve(outputDirectory, 'PersonaBuilder');
-      await mkdir(personaBuilderDirectory, { recursive: true });
-      await writeFile(resolve(personaBuilderDirectory, 'index.html'), personaBuilderHtml);
+      const DustSpeakersDirectory = resolve(outputDirectory, 'DustSpeakers');
+      await mkdir(DustSpeakersDirectory, { recursive: true });
+      await writeFile(resolve(DustSpeakersDirectory, 'index.html'), DustSpeakersHtml);
+
+      const legacyPersonaBuilderDirectory = resolve(outputDirectory, 'PersonaBuilder');
+      await mkdir(legacyPersonaBuilderDirectory, { recursive: true });
+      await writeFile(
+        resolve(legacyPersonaBuilderDirectory, 'index.html'),
+        '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=/DustSpeakers/"><title>DustSpeakers</title><script>window.location.replace(`/DustSpeakers/${window.location.search}${window.location.hash}`)</script></head><body><p>This page moved to <a href="/DustSpeakers/">DustSpeakers</a>.</p></body></html>',
+      );
 
       await writeFile(resolve(outputDirectory, '404.html'), html);
     },
