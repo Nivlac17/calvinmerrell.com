@@ -178,6 +178,32 @@ function generateStaticArticleRoutes(): Plugin {
   };
 }
 
+function generateDustSpeakersStandalonePage(): Plugin {
+  return {
+    name: 'generate-dustspeakers-standalone-page',
+    apply: 'build',
+    async writeBundle() {
+      const outputDirectory = resolve(projectRoot, 'dist');
+      const html = await readFile(resolve(outputDirectory, 'index.html'), 'utf8');
+      const standaloneHtml = pageHtml(
+        html,
+        'en',
+        'DustSpeakers',
+        'Keep family stories and memories close, and ask questions grounded in their words.',
+        'https://dustspeakers.com/',
+      );
+      await writeFile(resolve(outputDirectory, 'index.html'), standaloneHtml);
+
+      const callbackDirectory = resolve(outputDirectory, 'PersonaBuilder');
+      await mkdir(callbackDirectory, { recursive: true });
+      await writeFile(
+        resolve(callbackDirectory, 'index.html'),
+        '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=/"><title>DustSpeakers</title><script>window.location.replace(String.fromCharCode(47)+window.location.search+window.location.hash)</script></head><body><p>Continue to <a href="/">DustSpeakers</a>.</p></body></html>',
+      );
+    },
+  };
+}
+
 function googleAnalyticsTag(measurementId: string | undefined): Plugin {
   const id = measurementId?.trim();
 
@@ -219,12 +245,11 @@ function googleAnalyticsTag(measurementId: string | undefined): Plugin {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, projectRoot, 'VITE_');
+  const dustSpeakersStandalone = mode === 'dustspeakers';
 
   return {
-    plugins: [
-      react(),
-      googleAnalyticsTag(env.VITE_GA_MEASUREMENT_ID),
-      generateStaticArticleRoutes(),
-    ],
+    plugins: dustSpeakersStandalone
+      ? [react(), generateDustSpeakersStandalonePage()]
+      : [react(), googleAnalyticsTag(env.VITE_GA_MEASUREMENT_ID), generateStaticArticleRoutes()],
   };
 });
