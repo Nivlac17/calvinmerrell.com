@@ -1,0 +1,46 @@
+name: Deploy DustSpeakers to Cloudflare Pages
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'vite-calvinmerrell.com/**'
+      - '.github/workflows/cloudflare-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: vite-calvinmerrell.com
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: vite-calvinmerrell.com/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build DustSpeakers for the domain root
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: npm run build:dustspeakers
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: vite-calvinmerrell.com
+          wranglerVersion: '4'
+          command: pages deploy dist --project-name=dustspeakers
