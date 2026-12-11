@@ -83,7 +83,34 @@ function SiteRoutes() {
   );
 }
 
+function PersonaBuilderCallbackRedirect() {
+  const { search, hash } = useLocation();
+
+  useEffect(() => {
+    window.location.replace('/' + search + hash);
+  }, [search, hash]);
+
+  return null;
+}
+
+function DustSpeakersStandaloneRoutes() {
+  return (
+    <Routes>
+      <Route path="/PersonaBuilder/*" element={<PersonaBuilderCallbackRedirect />} />
+      <Route path="*" element={<DustSpeakersApp />} />
+    </Routes>
+  );
+}
+
 export default function App() {
+  if (import.meta.env.MODE === 'dustspeakers') {
+    return (
+      <BrowserRouter>
+        <DustSpeakersStandaloneRoutes />
+      </BrowserRouter>
+    );
+  }
+
   return (
     <BrowserRouter>
       <SiteRoutes />
