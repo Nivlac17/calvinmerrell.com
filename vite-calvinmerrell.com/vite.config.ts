@@ -204,7 +204,10 @@ function generateDustSpeakersStandalonePage(): Plugin {
   };
 }
 
-function googleAnalyticsTag(measurementId: string | undefined): Plugin {
+function googleAnalyticsTag(
+  measurementId: string | undefined,
+  options: { sanitizePageUrls?: boolean } = {},
+): Plugin {
   const id = measurementId?.trim();
 
   if (!id) {
@@ -219,6 +222,16 @@ function googleAnalyticsTag(measurementId: string | undefined): Plugin {
     name: 'google-analytics-tag',
     apply: 'build',
     transformIndexHtml() {
+      const configCall = options.sanitizePageUrls
+        ? [
+            'const cleanAnalyticsUrl = (value) => {',
+            '  try { const url = new URL(value, window.location.origin); return url.origin + url.pathname; }',
+            '  catch { return undefined; }',
+            '};',
+            `gtag('config', '${id}', { page_location: cleanAnalyticsUrl(window.location.href), page_referrer: cleanAnalyticsUrl(document.referrer) });`,
+          ].join('\n')
+        : `gtag('config', '${id}');`;
+
       return [
         {
           tag: 'script',
@@ -234,7 +247,7 @@ function googleAnalyticsTag(measurementId: string | undefined): Plugin {
             'window.dataLayer = window.dataLayer || [];',
             'function gtag(){window.dataLayer.push(arguments);}',
             "gtag('js', new Date());",
-            `gtag('config', '${id}');`,
+            configCall,
           ].join('\n'),
           injectTo: 'head',
         },
@@ -249,7 +262,11 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: dustSpeakersStandalone
-      ? [react(), generateDustSpeakersStandalonePage()]
+      ? [
+          react(),
+          googleAnalyticsTag(env.VITE_GA_MEASUREMENT_ID, { sanitizePageUrls: true }),
+          generateDustSpeakersStandalonePage(),
+        ]
       : [react(), googleAnalyticsTag(env.VITE_GA_MEASUREMENT_ID), generateStaticArticleRoutes()],
   };
 });
