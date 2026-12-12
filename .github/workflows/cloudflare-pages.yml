@@ -34,6 +34,7 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          VITE_GA_MEASUREMENT_ID: G-Y7XXG0W5T8
         run: npm run build:dustspeakers
 
       - name: Deploy to Cloudflare Pages
