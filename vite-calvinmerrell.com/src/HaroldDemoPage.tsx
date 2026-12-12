@@ -1,6 +1,7 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { ArrowLeft, ArrowUp, LoaderCircle, Sparkles } from 'lucide-react';
+import './DustSpeakers.css';
 
 type DemoSource = { label: string; fileName: string; passage: number; excerpt: string };
 type DemoMessage = { id: string; role: 'user' | 'assistant'; content: string; sources?: DemoSource[] };
