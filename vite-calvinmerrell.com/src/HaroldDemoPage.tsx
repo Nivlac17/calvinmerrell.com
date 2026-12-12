@@ -10,7 +10,7 @@ const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
 const supabase: SupabaseClient | null = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
 
-export default function HaroldDemoPage() {
+export default function HaroldDemoPage({ publicStyle = false }: { publicStyle?: boolean }) {
   const [question, setQuestion] = useState('');
   const [messages, setMessages] = useState<DemoMessage[]>([]);
   const [busy, setBusy] = useState(false);
@@ -55,8 +55,8 @@ export default function HaroldDemoPage() {
     }
   }
 
-  return <main className="pb-app pb-demo-page">
-    <header className="pb-topline pb-demo-topline"><a className="pb-brand" href="/"><span>D</span> DustSpeakers</a><a className="pb-secondary" href="/app/">Sign in</a></header>
+  const demo = <main className={`pb-app pb-demo-page${publicStyle ? ' ds-public-demo ds-demo-main' : ''}`}>
+    {!publicStyle && <header className="pb-topline pb-demo-topline"><a className="pb-brand" href="/"><span>D</span> DustSpeakers</a><a className="pb-secondary" href="/app/">Sign in</a></header>}
     <section className="pb-demo-intro">
       <div className="pb-eyebrow"><Sparkles size={13} /> Public read-only demo</div>
       <div className="pb-demo-title"><div className="pb-demo-avatar" aria-hidden="true">H</div><div><h1>Meet Harold Merrell</h1><p>Great Grandpa · A life in North East Utah</p></div></div>
@@ -73,6 +73,19 @@ export default function HaroldDemoPage() {
       {error && <p className="pb-error" role="alert">{error}</p>}
       <p className="pb-demo-limits">No account needed. Questions are limited per visitor and across the demo each day. Your demo conversation is not saved.</p>
     </section>
-    <footer className="pb-footer pb-demo-footer"><a href="/app/">Build your own persona</a><span> · </span>Harold’s demo is read-only; visitors can’t edit his persona or add sources.</footer>
+    {!publicStyle && <footer className="pb-footer pb-demo-footer"><a href="/app/">Build your own persona</a><span> · </span>Harold’s demo is read-only; visitors can’t edit his persona or add sources.</footer>}
   </main>;
+
+  if (!publicStyle) return demo;
+
+  return <div className="ds-public-root"><div className="ds-site">
+    <header className="ds-header">
+      <a className="ds-brand" href="/" aria-label="DustSpeakers home"><span className="ds-brand-mark" aria-hidden="true">D</span><span>DustSpeakers</span></a>
+      <nav className="ds-nav" aria-label="Main navigation"><a href="/#how-it-works">How it works</a><a href="/articles/">Stories</a><a href="/demo/" aria-current="page">Try the demo</a></nav>
+      <div className="ds-header-actions"><a className="ds-signin" href="/app/">Sign in</a><a className="ds-button ds-button-small" href="/app/">Create your archive <span aria-hidden="true">↗</span></a></div>
+      <details className="ds-mobile-nav"><summary aria-label="Open navigation"><span></span><span></span></summary><nav aria-label="Mobile navigation"><a href="/#how-it-works">How it works</a><a href="/articles/">Stories</a><a href="/demo/">Try the demo</a><a href="/app/">Sign in or create an archive</a></nav></details>
+    </header>
+    {demo}
+    <footer className="ds-footer"><a className="ds-brand" href="/"><span className="ds-brand-mark" aria-hidden="true">D</span><span>DustSpeakers</span></a><p>Keep their stories close. Let their words lead.</p><nav aria-label="Footer navigation"><a href="/articles/">Stories</a><a href="/demo/">Public demo</a><a href="/app/">Sign in</a></nav><small>AI answers are interpretations grounded in writing you provide—not the person themselves.</small></footer>
+  </div></div>;
 }

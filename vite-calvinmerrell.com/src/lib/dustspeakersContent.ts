@@ -223,7 +223,7 @@ export function escapePublicHtml(value: string): string {
   });
 }
 
-function pageShell(content: string, active: 'home' | 'articles' = 'home'): string {
+function pageShell(content: string, active: 'home' | 'articles' | 'demo' = 'home'): string {
   const nav = [
     ['How it works', '/#how-it-works', 'home'],
     ['Stories', '/articles/', 'articles'],
@@ -273,6 +273,11 @@ export function renderDustSpeakersArticlesIndex(): string {
     .join('')}</section><section class="ds-journal-cta"><p class="ds-eyebrow">Keep the conversation going</p><h2>Build an archive from<br /><em>your family’s own words.</em></h2><a class="ds-button" href="/app/">Create your archive <span aria-hidden="true">↗</span></a></section></main>`;
 
   return pageShell(content, 'articles');
+}
+
+export function renderDustSpeakersDemoFallback(): string {
+  const content = `<main class="ds-demo-main ds-demo-fallback"><section class="ds-demo-intro"><p class="ds-eyebrow"><span></span> Public read-only demo</p><h1>Meet Harold Merrell</h1><p>Ask a question about Harold’s life and stories. Answers are AI-generated interpretations grounded in selected source material; this is not Harold himself.</p></section><section class="ds-demo-card"><h2>Ask Harold</h2><p>Try a question about family, work, fishing, or growing up.</p><div class="ds-demo-loading">Loading the interactive demo…</div></section></main>`;
+  return pageShell(content, 'demo');
 }
 
 function renderArticleBlocks(blocks: ArticleBlock[]): string {

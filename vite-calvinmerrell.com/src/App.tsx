@@ -141,7 +141,7 @@ function DustSpeakersStandaloneRoutes() {
     <Routes>
       <Route path="/PersonaBuilder/*" element={<PersonaBuilderCallbackRedirect />} />
       <Route path="/" element={<DustSpeakersHomePage />} />
-      <Route path="/demo/*" element={<Suspense fallback={<main className="page-container">Loading demo…</main>}><HaroldDemoPage /></Suspense>} />
+      <Route path="/demo/*" element={<Suspense fallback={<main className="page-container">Loading demo…</main>}><HaroldDemoPage publicStyle /></Suspense>} />
       <Route path="/articles/" element={<DustSpeakersArticlesPage />} />
       <Route path="/articles/:slug/" element={<DustSpeakersArticlePage />} />
       <Route path="/app/*" element={<Suspense fallback={<main className="page-container">Loading archive…</main>}><DustSpeakersApp /></Suspense>} />

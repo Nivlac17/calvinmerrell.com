@@ -9,6 +9,7 @@ import {
   escapePublicHtml,
   renderDustSpeakersArticle,
   renderDustSpeakersArticlesIndex,
+  renderDustSpeakersDemoFallback,
   renderDustSpeakersHome,
   renderDustSpeakersNotFound,
 } from './src/lib/dustspeakersContent';
@@ -257,7 +258,7 @@ function generateDustSpeakersStandalonePage(): Plugin {
       const demoDescription = 'Try the public DustSpeakers demo. Ask questions about Harold’s stories and review the source passages behind AI-generated answers.';
       await writeFile(resolve(demoDirectory, 'index.html'), page(
         'Try the Harold Family Memory Demo | DustSpeakers', demoDescription, 'https://dustspeakers.com/demo/',
-        '<main class="pb-app pb-demo-page"><section class="pb-demo-intro"><p class="pb-eyebrow">Public read-only demo</p><h1>Meet Harold Merrell</h1><p class="pb-demo-description">Ask questions about Harold’s life and stories. Answers are AI-generated interpretations grounded in selected source material; this is not Harold himself.</p></section><p>Loading the interactive demo…</p></main>',
+        renderDustSpeakersDemoFallback(),
       ));
 
       const appDirectory = resolve(outputDirectory, 'app');
