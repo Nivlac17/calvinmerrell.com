@@ -55,7 +55,7 @@ export default function HaroldDemoPage() {
   }
 
   return <main className="pb-app pb-demo-page">
-    <header className="pb-topline pb-demo-topline"><a className="pb-brand" href="/DustSpeakers/"><span>D</span> DustSpeakers</a><a className="pb-secondary" href="/DustSpeakers/">Sign in</a></header>
+    <header className="pb-topline pb-demo-topline"><a className="pb-brand" href="/"><span>D</span> DustSpeakers</a><a className="pb-secondary" href="/app/">Sign in</a></header>
     <section className="pb-demo-intro">
       <div className="pb-eyebrow"><Sparkles size={13} /> Public read-only demo</div>
       <div className="pb-demo-title"><div className="pb-demo-avatar" aria-hidden="true">H</div><div><h1>Meet Harold Merrell</h1><p>Great Grandpa · A life in North East Utah</p></div></div>
@@ -72,6 +72,6 @@ export default function HaroldDemoPage() {
       {error && <p className="pb-error" role="alert">{error}</p>}
       <p className="pb-demo-limits">No account needed. Questions are limited per visitor and across the demo each day. Your demo conversation is not saved.</p>
     </section>
-    <footer className="pb-footer pb-demo-footer"><a href="/DustSpeakers/">Build your own persona</a><span> · </span>Harold’s demo is read-only; visitors can’t edit his persona or add sources.</footer>
+    <footer className="pb-footer pb-demo-footer"><a href="/app/">Build your own persona</a><span> · </span>Harold’s demo is read-only; visitors can’t edit his persona or add sources.</footer>
   </main>;
 }

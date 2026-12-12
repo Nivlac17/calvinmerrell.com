@@ -326,7 +326,7 @@ export default function DustSpeakersApp() {
         <button type="button" className="pb-text-button" onClick={sendPasswordReset} disabled={busy}>{busy ? 'Sending reset email…' : 'Forgot password?'}</button>
         <button className="pb-primary" disabled={busy}>{busy ? 'Please wait…' : 'Sign in with email'}</button>
       </form>
-      <a className="pb-demo-cta" href="?demo=harold"><span><b>Try the public demo</b><small>Ask Harold a question · No account needed</small></span><ArrowRight size={16} /></a>
+      <a className="pb-demo-cta" href="/demo/"><span><b>Try the public demo</b><small>Ask Harold a question · No account needed</small></span><ArrowRight size={16} /></a>
       <div className="pb-auth-switch"><span>New to DustSpeakers?</span><button type="button" className="pb-text-button" onClick={() => { setAuthMode('create-account'); setError(''); setNotice(''); }}>Create an account</button></div>
     </> : <>
       <form className="pb-auth-form" onSubmit={createAccount}>

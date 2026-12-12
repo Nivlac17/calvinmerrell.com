@@ -1,14 +1,22 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { BrowserRouter, Link, Route, Routes, useLocation, useParams } from 'react-router-dom';
+import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import './App.css';
 import HomePage from './HomePage';
 import SiteHeader from './SiteHeader';
 import ResumePage from './ResumePage';
 import SubscribePage from './SubscribePage';
-import DustSpeakersApp from './DustSpeakersApp';
+import { DustSpeakersArticlePage, DustSpeakersArticlesPage, DustSpeakersHomePage, DustSpeakersNotFoundPage } from './DustSpeakersPublicSite';
 import { isLanguage, languageFromPathname, messages, pathForLanguage } from './lib/i18n';
 
 const ArticlePage = lazy(() => import('./ArticlePage'));
+const DustSpeakersApp = lazy(() => import('./DustSpeakersApp'));
+const HaroldDemoPage = lazy(() => import('./HaroldDemoPage'));
+
+declare global {
+  interface Window {
+    gtag?: (...args: unknown[]) => void;
+  }
+}
 
 function NotFoundPage() {
   const { pathname } = useLocation();
@@ -43,7 +51,7 @@ function SiteRoutes() {
     <>
       {location.pathname !== '/resume' && <SiteHeader />}
       <Routes>
-        <Route path="/DustSpeakers/*" element={<DustSpeakersApp />} />
+        <Route path="/DustSpeakers/*" element={<Suspense fallback={<main className="page-container">Loading DustSpeakers…</main>}><DustSpeakersApp /></Suspense>} />
         <Route path="/resume" element={<ResumePage />} />
         <Route path="/subscribe" element={<SubscribePage />} />
         <Route path="/:locale/subscribe" element={<SubscribePage />} />
@@ -87,17 +95,58 @@ function PersonaBuilderCallbackRedirect() {
   const { search, hash } = useLocation();
 
   useEffect(() => {
-    window.location.replace('/' + search + hash);
+    window.location.replace(`/app/${search}${hash}`);
   }, [search, hash]);
 
   return null;
 }
 
 function DustSpeakersStandaloneRoutes() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.gtag?.('event', 'page_view', {
+      page_location: `${window.location.origin}${pathname}`,
+      page_path: pathname,
+      page_title: document.title,
+    });
+  }, [pathname]);
+
+  useEffect(() => {
+    const trackLinkClick = (event: MouseEvent) => {
+      if (!(event.target instanceof Element)) return;
+      const link = event.target.closest<HTMLAnchorElement>('a[href]');
+      if (!link) return;
+      const destination = new URL(link.href, window.location.origin);
+      if (destination.origin !== window.location.origin) return;
+
+      let eventName = '';
+      if (destination.pathname === '/app/' || destination.pathname === '/app') eventName = 'archive_cta_click';
+      else if (destination.pathname === '/demo/' || destination.pathname === '/demo') eventName = 'demo_cta_click';
+      else if (/^\/articles\/[^/]+\/?$/.test(destination.pathname)) eventName = 'article_click';
+      if (!eventName) return;
+
+      window.gtag?.('event', eventName, {
+        destination: destination.pathname,
+        ...(eventName === 'article_click' ? { article_slug: destination.pathname.split('/').filter(Boolean).at(-1) } : {}),
+        transport_type: 'beacon',
+      });
+    };
+
+    document.addEventListener('click', trackLinkClick);
+    return () => document.removeEventListener('click', trackLinkClick);
+  }, []);
+
   return (
     <Routes>
       <Route path="/PersonaBuilder/*" element={<PersonaBuilderCallbackRedirect />} />
-      <Route path="*" element={<DustSpeakersApp />} />
+      <Route path="/" element={<DustSpeakersHomePage />} />
+      <Route path="/demo/*" element={<Suspense fallback={<main className="page-container">Loading demo…</main>}><HaroldDemoPage /></Suspense>} />
+      <Route path="/articles/" element={<DustSpeakersArticlesPage />} />
+      <Route path="/articles/:slug/" element={<DustSpeakersArticlePage />} />
+      <Route path="/app/*" element={<Suspense fallback={<main className="page-container">Loading archive…</main>}><DustSpeakersApp /></Suspense>} />
+      <Route path="/login" element={<Navigate to="/app/" replace />} />
+      <Route path="*" element={<DustSpeakersNotFoundPage />} />
     </Routes>
   );
 }
