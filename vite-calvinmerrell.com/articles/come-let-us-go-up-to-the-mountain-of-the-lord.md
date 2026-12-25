@@ -13,19 +13,19 @@ I wrote this letter while serving as a missionary for the Church of Jesus Christ
 
 For now, I invite you to read this letter, and consider the invitation there in. It is coming from a young man, who was experiencing one of the most difficult and rewarding times of his life.
 
+
+
+## The Letter
+
 Hi all!
 
 In our ward here in El Salvador for the last 2 weeks there has been a very strong focus on encouraging youth to serve missions. For this month's 5th Sunday discussion we had a very specific talk about getting all worthy young men, and any worthy young women who desire, to serve a mission. In this meeting it was impressed upon me, quite directly, to invite all of my friends, and anyone within the sound of my voice to serve a mission.
 
-## Why?
-
+Why?
 Why am I here?
-
-## Why did I come?
-
-## Why did I stay?
-
-## Why should you come too?
+Why did I come?
+Why did I stay?
+Why should you come too?
 
 Right now, I am halfway through my mission. I have had a lot of experiences. Super spiritual, extremely funny, unsurpassably weird, bastante loco, unbearably hard, heart-stoppingly scary, and (to close it off) Life Changing.
 
