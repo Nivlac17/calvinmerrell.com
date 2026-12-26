@@ -1,6 +1,7 @@
 export type ArticleBlock =
   | { type: 'p' | 'h2' | 'h3' | 'quote' | 'callout'; text: string }
-  | { type: 'list'; items: string[] };
+  | { type: 'list'; items: string[] }
+  | { type: 'link'; text: string; href: `https://${string}` | `/${string}` };
 
 export type DustSpeakersArticle = {
   slug: string;
@@ -208,7 +209,88 @@ export const dustSpeakersArticles: DustSpeakersArticle[] = [
       },
     ],
   },
+  {
+    slug: 'discover-ancestors-stories-with-ai',
+    title: 'Discover Your Ancestors’ Stories with AI',
+    description:
+      'Explore family history in a new way. Learn how DustSpeakers uses letters, journals, and AI to help you discover ancestral stories and read the sources behind each answer.',
+    category: 'Family history & technology',
+    published: '2026-12-26',
+    updated: '2026-12-26',
+    readingTime: '4 min read',
+    intro:
+      'Imagine opening a box of old family letters and asking a question you wish you could have asked your great-grandfather. What was life like when you were my age? What did you love to do? What kept you going when things were difficult? Somewhere among those pages, there may be a story waiting to be rediscovered.',
+    blocks: [
+      { type: 'h2', text: 'Family history is more than names and dates' },
+      {
+        type: 'p',
+        text: 'A family tree can tell you who your ancestors were and when they lived. Their stories can tell you something different: how they worked, laughed, raised their families, and made decisions. The details that make a person memorable often live in an old journal, a letter, or a relative’s written recollection rather than a formal record.',
+      },
+      {
+        type: 'p',
+        text: 'But finding those details can take time. A century of family writing might be spread across notebooks, handwritten letters, and files that nobody has opened in years. Imagine being able to pose a question to that collection and find the passages that speak to it, even when the writer used different words.',
+      },
+      { type: 'h2', text: 'Meet Harold: explore an ancestor’s memories' },
+      {
+        type: 'p',
+        text: 'DustSpeakers offers a public demonstration built around selected stories of Harold Merrell. Ask about the people in his family, his work, or where he enjoyed fishing. A question about a favorite fishing spot can lead you to the story of his time on the Green River below the dam. The point is not simply to get an answer. It is to discover the piece of family history that makes the answer meaningful.',
+      },
+      { type: 'link', text: 'Try asking Harold a question (free public demo) →', href: '/demo/' },
+      { type: 'h2', text: 'Can AI learn the way someone writes?' },
+      {
+        type: 'p',
+        text: 'A person’s written voice is made up of more than facts. Word choice, sentence rhythm, expressions, punctuation, and tone can all make their writing distinctive. AI researchers have explored whether language models can approximate these patterns from examples. A 2024 study testing twelve language models found that prompting alone was not enough to reliably reproduce an author’s style.',
+      },
+      { type: 'link', text: 'Read the 2024 author-style emulation study (ACL Anthology)', href: 'https://aclanthology.org/2024.personalize-1.6/' },
+      {
+        type: 'p',
+        text: 'A larger 2025 study used writing from more than 400 authors. Models were better at approximating personal style in structured writing such as emails and news articles than in more subtle, informal writing. That matters for family history, where the most valuable details often appear in personal letters or journals.',
+      },
+      { type: 'link', text: 'Read the 2025 evaluation of everyday writing styles (ACL Anthology)', href: 'https://aclanthology.org/2025.findings-emnlp.532/' },
+      {
+        type: 'p',
+        text: 'Another line of research, including the 2024 LaMP benchmark, studies how finding relevant examples from a person’s previous writing can help personalize generated text. Relevant examples can provide both context and a glimpse of the writer’s language. They are not a guarantee of perfect imitation.',
+      },
+      { type: 'link', text: 'Read the LaMP personalization and retrieval study (ACL Anthology)', href: 'https://aclanthology.org/2024.acl-long.399/' },
+      { type: 'h2', text: 'How DustSpeakers helps you explore family history' },
+      {
+        type: 'p',
+        text: 'DustSpeakers organizes the writing you choose to share into searchable passages. When you ask a question, the system looks for relevant material and uses it to compose an AI-generated answer. It can use available writing patterns to help shape the response, while the cited passages give you a way to return to the underlying stories.',
+      },
+      {
+        type: 'callout',
+        text: 'DustSpeakers creates an AI portrayal, not a real conversation with the deceased. It cannot recover an unrecorded memory or reproduce someone’s mind or literal voice. If a story does not answer a question, the honest response is to acknowledge that gap and keep looking in the original records.',
+      },
+      { type: 'h2', text: 'Start with one person and one story' },
+      {
+        type: 'list',
+        items: [
+          'Choose an ancestor or loved one whose life you would like to learn more about.',
+          'Gather a few letters, journal entries, or family histories you have permission to use. Keep the original records and note where they came from.',
+          'Create a private archive in DustSpeakers and add the writing you have collected.',
+          'Ask a simple question about childhood, a favorite place, everyday work, or family traditions. Read the source passages and share what you discover with relatives.',
+        ],
+      },
+      {
+        type: 'p',
+        text: 'You do not need a perfect family archive to begin. One letter can open the door to another question, another conversation, or another story worth saving. Each new piece of writing can help the next generation know a little more about the people who came before them.',
+      },
+      { type: 'link', text: 'Learn how to preserve family stories before they’re lost →', href: '/articles/preserve-family-stories/' },
+      { type: 'h2', text: 'Give the next generation a place to begin' },
+      {
+        type: 'p',
+        text: 'The people in your family tree lived full lives. Many of their stories are still within reach, if we take the time to collect and explore them. DustSpeakers can help turn the words they left behind into a starting point for curiosity, remembrance, and real family conversations.',
+      },
+      { type: 'link', text: 'Create your own private family memory archive →', href: '/app/' },
+    ],
+  },
 ];
+
+// Keep each article’s illustration and number stable while showing newer stories first.
+const journalArticles = dustSpeakersArticles
+  .map((article, index) => ({ article, index }))
+  .sort((a, b) => b.article.published.localeCompare(a.article.published));
+const articleArtLabels = ['A family archive', 'A good question', 'A careful tool', 'Words worth finding'];
 
 export function escapePublicHtml(value: string): string {
   return value.replace(/[&<>"']/g, (character) => {
@@ -254,9 +336,9 @@ export function renderDustSpeakersHome(): string {
     <section class="ds-section ds-how" id="how-it-works"><div class="ds-section-heading"><p class="ds-eyebrow">A simple place to begin</p><h2>From scattered memories<br /><em>to a story you can revisit.</em></h2><p>Start with what your family has already written. Add context as you go.</p></div><div class="ds-steps"><article class="ds-step"><span class="ds-step-number">01</span><div class="ds-step-icon ds-icon-paper">✳</div><h3>Choose a person</h3><p>Create a private persona for someone you want to remember. Add a name, a few details, and the writing you have permission to use.</p></article><article class="ds-step"><span class="ds-step-number">02</span><div class="ds-step-icon ds-icon-ask">⌕</div><h3>Add their words</h3><p>Paste a story or upload text and Word documents. The archive organizes those sources so you can explore them later.</p></article><article class="ds-step"><span class="ds-step-number">03</span><div class="ds-step-icon ds-icon-source">↗</div><h3>Ask, read, remember</h3><p>Ask a question in everyday language, then open the source passages behind the AI-generated answer.</p></article></div></section>
     <section class="ds-section ds-feature"><div class="ds-feature-copy"><p class="ds-eyebrow">More than a folder of files</p><h2>Find the <em>thread</em><br />that connects the stories.</h2><p>Family history is made of names, places, favorite sayings, and small moments that rarely fit into a timeline. DustSpeakers helps you ask about those details across the writing you choose to add.</p><a class="ds-text-link" href="/demo/">See how the demo works <span aria-hidden="true">→</span></a></div><div class="ds-feature-quote"><div class="ds-quote-mark">“</div><p>Questions can open a memory. The source keeps it honest.</p><div class="ds-quote-line"></div><span>A GENTLER WAY TO EXPLORE A FAMILY ARCHIVE</span></div></section>
     <section class="ds-section ds-care" id="care"><div class="ds-care-panel"><div><p class="ds-eyebrow">Made to be used with care</p><h2>The tool is not the person.<br /><em>The source stays important.</em></h2></div><div class="ds-care-body"><p>AI-generated answers can be incomplete or wrong. They are interpretations of the writing you provide, not a person’s actual thoughts or voice. DustSpeakers shows source passages so you can check an answer against the original words.</p><p>Only add material you have permission to use. Keep sensitive details out of shared archives, and let relatives decide which stories they want to share.</p><a class="ds-text-link" href="/articles/ai-family-memory-archive/">Read about AI and family memories <span aria-hidden="true">→</span></a></div></div></section>
-    <section class="ds-section ds-stories" id="stories"><div class="ds-section-heading ds-stories-heading"><div><p class="ds-eyebrow">The DustSpeakers journal</p><h2>Thoughts on keeping<br /><em>stories close.</em></h2></div><a class="ds-text-link" href="/articles/">All stories <span aria-hidden="true">→</span></a></div><div class="ds-article-grid">${dustSpeakersArticles
+    <section class="ds-section ds-stories" id="stories"><div class="ds-section-heading ds-stories-heading"><div><p class="ds-eyebrow">The DustSpeakers journal</p><h2>Thoughts on keeping<br /><em>stories close.</em></h2></div><a class="ds-text-link" href="/articles/">All stories <span aria-hidden="true">→</span></a></div><div class="ds-article-grid">${journalArticles
       .map(
-        (article, index) => `<a class="ds-article-card" href="/articles/${article.slug}/"><span class="ds-article-art ds-article-art-${index + 1}" aria-hidden="true"><i>${['01', '02', '03'][index]}</i><b>${['A family archive', 'A good question', 'A careful tool'][index]}</b></span><span class="ds-article-meta">${escapePublicHtml(article.category)} <i>·</i> ${escapePublicHtml(article.readingTime)}</span><strong>${escapePublicHtml(article.title)}</strong><span class="ds-article-arrow" aria-hidden="true">↗</span></a>`,
+        ({ article, index }) => `<a class="ds-article-card" href="/articles/${article.slug}/"><span class="ds-article-art ds-article-art-${index + 1}" aria-hidden="true"><i>${String(index + 1).padStart(2, '0')}</i><b>${escapePublicHtml(articleArtLabels[index] ?? 'A family story')}</b></span><span class="ds-article-meta">${escapePublicHtml(article.category)} <i>·</i> ${escapePublicHtml(article.readingTime)}</span><strong>${escapePublicHtml(article.title)}</strong><span class="ds-article-arrow" aria-hidden="true">↗</span></a>`,
       )
       .join('')}</div></section>
     <section class="ds-final-cta"><div class="ds-cta-ornament" aria-hidden="true">✳</div><p class="ds-eyebrow">Begin with one story</p><h2>Make a little room<br />for <em>what they left you.</em></h2><p>Start a private archive, or try the public demo first.</p><div><a class="ds-button ds-button-light" href="/app/">Create your archive <span aria-hidden="true">↗</span></a><a class="ds-cta-secondary" href="/demo/">Ask Harold a question</a></div></section>
@@ -266,9 +348,9 @@ export function renderDustSpeakersHome(): string {
 }
 
 export function renderDustSpeakersArticlesIndex(): string {
-  const content = `<main class="ds-journal-main"><section class="ds-journal-hero"><p class="ds-eyebrow"><span></span> The DustSpeakers journal</p><h1>Stories worth<br /><em>keeping close.</em></h1><p>Practical ways to preserve family history, start meaningful conversations, and use AI memory tools with care.</p></section><section class="ds-journal-list" aria-label="Articles">${dustSpeakersArticles
+  const content = `<main class="ds-journal-main"><section class="ds-journal-hero"><p class="ds-eyebrow"><span></span> The DustSpeakers journal</p><h1>Stories worth<br /><em>keeping close.</em></h1><p>Practical ways to preserve family history, start meaningful conversations, and use AI memory tools with care.</p></section><section class="ds-journal-list" aria-label="Articles">${journalArticles
     .map(
-      (article, index) => `<article class="ds-journal-card"><a class="ds-journal-art ds-article-art-${index + 1}" href="/articles/${article.slug}/" aria-hidden="true" tabindex="-1"><span>${['01', '02', '03'][index]}</span></a><div><p class="ds-article-meta">${escapePublicHtml(article.category)} <i>·</i> ${escapePublicHtml(article.readingTime)}</p><h2><a href="/articles/${article.slug}/">${escapePublicHtml(article.title)}</a></h2><p>${escapePublicHtml(article.description)}</p><a class="ds-text-link" href="/articles/${article.slug}/">Read the story <span aria-hidden="true">→</span></a></div></article>`,
+      ({ article, index }) => `<article class="ds-journal-card"><a class="ds-journal-art ds-article-art-${index + 1}" href="/articles/${article.slug}/" aria-hidden="true" tabindex="-1"><span>${String(index + 1).padStart(2, '0')}</span></a><div><p class="ds-article-meta">${escapePublicHtml(article.category)} <i>·</i> ${escapePublicHtml(article.readingTime)}</p><h2><a href="/articles/${article.slug}/">${escapePublicHtml(article.title)}</a></h2><p>${escapePublicHtml(article.description)}</p><a class="ds-text-link" href="/articles/${article.slug}/">Read the story <span aria-hidden="true">→</span></a></div></article>`,
     )
     .join('')}</section><section class="ds-journal-cta"><p class="ds-eyebrow">Keep the conversation going</p><h2>Build an archive from<br /><em>your family’s own words.</em></h2><a class="ds-button" href="/app/">Create your archive <span aria-hidden="true">↗</span></a></section></main>`;
 
@@ -285,6 +367,7 @@ function renderArticleBlocks(blocks: ArticleBlock[]): string {
     .map((block) => {
       if (block.type === 'list') return `<ul>${block.items.map((item) => `<li>${escapePublicHtml(item)}</li>`).join('')}</ul>`;
       const text = escapePublicHtml(block.text);
+      if (block.type === 'link') return `<p><a class="ds-text-link" href="${escapePublicHtml(block.href)}">${text}</a></p>`;
       if (block.type === 'h2') return `<h2>${text}</h2>`;
       if (block.type === 'h3') return `<h3>${text}</h3>`;
       if (block.type === 'quote') return `<blockquote>${text}</blockquote>`;
