@@ -2,6 +2,8 @@ import { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import {
   dustSpeakersArticles,
+  dustSpeakersHomeTitle,
+  dustSpeakersHomeDescription,
   renderDustSpeakersArticle,
   renderDustSpeakersArticlesIndex,
   renderDustSpeakersHome,
@@ -28,8 +30,8 @@ export function DustSpeakersHomePage() {
   return (
     <PublicMarkup
       markup={renderDustSpeakersHome()}
-      title="DustSpeakers | Preserve Family Stories and Memories"
-      description="Keep family stories close with a private, source-grounded AI memory archive. Explore the words and memories you provide, one question at a time."
+      title={dustSpeakersHomeTitle}
+      description={dustSpeakersHomeDescription}
     />
   );
 }

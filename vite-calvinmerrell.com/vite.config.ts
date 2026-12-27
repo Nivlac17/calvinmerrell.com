@@ -6,6 +6,8 @@ import { defineConfig, loadEnv, type Plugin } from 'vite';
 import { languages, messages, type Language } from './src/lib/i18n';
 import {
   dustSpeakersArticles,
+  dustSpeakersHomeTitle,
+  dustSpeakersHomeDescription,
   escapePublicHtml,
   renderDustSpeakersArticle,
   renderDustSpeakersArticlesIndex,
@@ -194,8 +196,8 @@ function generateDustSpeakersStandalonePage(): Plugin {
     async writeBundle() {
       const outputDirectory = resolve(projectRoot, 'dist');
       const html = await readFile(resolve(outputDirectory, 'index.html'), 'utf8');
-      const homeTitle = 'DustSpeakers | Preserve Family Stories and Memories';
-      const homeDescription = 'Keep family stories close with a private, source-grounded AI memory archive. Explore the words and memories you provide, one question at a time.';
+      const homeTitle = dustSpeakersHomeTitle;
+      const homeDescription = dustSpeakersHomeDescription;
       const articlesTitle = 'Family Stories & Memory Guides | DustSpeakers Journal';
       const articlesDescription = 'Practical guides to preserving family stories, asking older relatives thoughtful questions, and exploring family memories with AI.';
       const jsonLd = (data: unknown) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
