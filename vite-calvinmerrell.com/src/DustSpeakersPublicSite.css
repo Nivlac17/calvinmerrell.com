@@ -112,6 +112,8 @@ body:has(.ds-public-root) { margin: 0; background: #f5f2e9; color: #19251d; }
 .ds-public-root .ds-demo-main .pb-bubble.assistant { background:#f4f1e8; color:#37483a; }
 .ds-public-root .ds-demo-main .pb-citations { border-color:#e1e2d6; color:#65754c; }
 .ds-public-root .ds-demo-main .pb-citation-list { color:#596657; }
+.ds-public-root .ds-demo-main .ds-demo-create { display:flex; justify-content:center; padding:4px 0 18px; }
+.ds-public-root .ds-demo-main .ds-demo-create-button { width:min(100%,360px); min-height:50px; padding:12px 16px; font-size:14px; line-height:1.4; text-align:center; }
 .ds-public-root .ds-demo-main .pb-ask textarea { min-height:46px; border-color:#d8ddce; background:#fff; color:#243b2d; font-size:12px; }
 .ds-public-root .ds-demo-main .pb-ask textarea::placeholder { color:#959b8d; }
 .ds-public-root .ds-demo-main .pb-primary { border-color:#254b39; background:#254b39; color:#fffdf4; }
