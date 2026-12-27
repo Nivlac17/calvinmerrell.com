@@ -106,6 +106,7 @@ body:has(.ds-public-root) { margin: 0; background: #f5f2e9; color: #19251d; }
 .ds-public-root .ds-demo-main .pb-chat-heading p { margin:4px 0 0; color:#78816f; font-size:10px; }
 .ds-public-root .ds-demo-main .pb-chat-heading svg { color:#82935f; }
 .ds-public-root .ds-demo-main .pb-demo-messages { min-height:220px; max-height:430px; padding:20px 0; }
+.ds-public-root .ds-demo-main .pb-demo-messages:has(.pb-chat-empty) { min-height:115px; }
 .ds-public-root .ds-demo-main .pb-chat-empty { color:#879080; font-size:11px; }
 .ds-public-root .ds-demo-main .pb-bubble { border-color:#e5e5da; color:#37483a; font-size:12px; }
 .ds-public-root .ds-demo-main .pb-bubble.user { border-color:#dce3cd; background:#edf0e3; color:#293d2e; }

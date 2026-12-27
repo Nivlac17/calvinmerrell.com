@@ -69,11 +69,9 @@ export default function HaroldDemoPage({ publicStyle = false }: { publicStyle?: 
         {messages.map((message) => <article className={`pb-bubble ${message.role}`} key={message.id}>{message.content}{!!message.sources?.length && <details className="pb-citations"><summary>Sources</summary><div className="pb-citation-list">{message.sources.map((source) => <span key={`${source.label}-${source.fileName}-${source.passage}`} title={source.excerpt}>{source.label} · {source.fileName}, passage {source.passage}</span>)}</div></details>}</article>)}
         {busy && <article className="pb-bubble assistant"><LoaderCircle className="pb-spin" size={14} /> Looking through Harold’s stories…</article>}
       </div>
-      {publicStyle && messages.some((message) => message.role === 'assistant') && (
-        <div className="ds-demo-create">
-          <a className="ds-button ds-demo-create-button" href="/app/">Create Your Own Ancestor — Free <span aria-hidden="true">↗</span></a>
-        </div>
-      )}
+      <div className={publicStyle ? 'ds-demo-create' : 'pb-demo-create'}>
+        <a className={publicStyle ? 'ds-button ds-demo-create-button' : 'pb-primary pb-demo-create-button'} href="/app/">Create Your Own Ancestor — Free <span aria-hidden="true">↗</span></a>
+      </div>
       <form className="pb-ask" onSubmit={askHarold}><textarea value={question} onChange={(event) => setQuestion(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} placeholder="Ask Harold something…" rows={1} maxLength={500} aria-label="Your question for Harold" /><button className="pb-primary" disabled={busy || !question.trim()} aria-busy={busy}><ArrowUp size={16} />Ask</button></form>
       {error && <p className="pb-error" role="alert">{error}</p>}
       <p className="pb-demo-limits">No account needed. Questions are limited per visitor and across the demo each day. Your demo conversation is not saved.</p>

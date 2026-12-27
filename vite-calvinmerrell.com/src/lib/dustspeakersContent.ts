@@ -361,7 +361,7 @@ export function renderDustSpeakersArticlesIndex(): string {
 }
 
 export function renderDustSpeakersDemoFallback(): string {
-  const content = `<main class="ds-demo-main ds-demo-fallback"><section class="ds-demo-intro"><p class="ds-eyebrow"><span></span> Public read-only demo</p><h1>Meet Harold Merrell</h1><p>Ask a question about Harold’s life and stories. Answers are AI-generated interpretations grounded in selected source material; this is not Harold himself.</p></section><section class="ds-demo-card"><h2>Ask Harold</h2><p>Try a question about family, work, fishing, or growing up.</p><div class="ds-demo-loading">Loading the interactive demo…</div></section></main>`;
+  const content = `<main class="ds-demo-main ds-demo-fallback"><section class="ds-demo-intro"><p class="ds-eyebrow"><span></span> Public read-only demo</p><h1>Meet Harold Merrell</h1><p>Ask a question about Harold’s life and stories. Answers are AI-generated interpretations grounded in selected source material; this is not Harold himself.</p></section><section class="ds-demo-card"><h2>Ask Harold</h2><p>Try a question about family, work, fishing, or growing up.</p><div class="ds-demo-loading">Loading the interactive demo…</div><div class="ds-demo-create"><a class="ds-button ds-demo-create-button" href="/app/">Create Your Own Ancestor — Free <span aria-hidden="true">↗</span></a></div></section></main>`;
   return pageShell(content, 'demo');
 }
 

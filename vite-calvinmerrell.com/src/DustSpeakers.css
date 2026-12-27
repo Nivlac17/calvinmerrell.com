@@ -23,3 +23,5 @@
 @media(max-width:650px){.pb-demo-topline,.pb-demo-intro,.pb-demo-chat,.pb-demo-footer{width:calc(100% - 32px)}.pb-demo-intro{margin-top:35px}.pb-demo-chat{padding:14px}.pb-demo-avatar{width:54px;height:54px;border-radius:15px}.pb-demo-title{gap:13px}.pb-demo-messages{min-height:190px}}
 /* The demo call to action uses a right-pointing icon. */
 .pb-demo-cta svg{transform:none}
+
+.pb-demo-create{display:flex;justify-content:center;padding:4px 0 18px}.pb-demo-create-button{width:min(100%,360px);min-height:50px;text-align:center;text-decoration:none;line-height:1.4}
